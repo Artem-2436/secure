@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault — тройное шифрование · Vinget</title>
+<style>
+:root{
+  --bg:#05070d;
+  --emerald:#10f0a0;
+  --emerald-2:#0bbf7e;
+  --blue:#2b8cff;
+  --blue-2:#00d4ff;
+  --text:#e9f1f7;
+  --muted:#8fa1b3;
+  --danger:#ff5d73;
+  --warn:#ffc65c;
+  --glass-bg:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  --glass-border:rgba(255,255,255,.13);
+  --radius:26px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,canvas,textarea{max-width:100%}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;position:relative}
+
+/* ---------- Космический фон ---------- */
+.space{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:radial-gradient(1200px 800px at 50% -10%,#0b1426 0%,#05070d 60%)}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform}
+.orb.o1{width:520px;height:520px;left:-120px;top:-100px;background:radial-gradient(circle,var(--emerald) 0%,transparent 70%);animation:float1 22s ease-in-out infinite}
+.orb.o2{width:620px;height:620px;right:-180px;top:20%;background:radial-gradient(circle,var(--blue) 0%,transparent 70%);animation:float2 26s ease-in-out infinite}
+.orb.o3{width:460px;height:460px;left:25%;bottom:-180px;background:radial-gradient(circle,var(--blue-2) 0%,transparent 70%);opacity:.35;animation:float3 30s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,90px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-140px,60px)}}
+@keyframes float3{0%,100%{transform:translate(0,0)}50%{transform:translate(90px,-80px)}}
+#stars{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+
+/* ---------- Каркас ---------- */
+.wrap{max-width:980px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 60px}
+
+/* ---------- Стекло ---------- */
+.glass{
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:blur(30px) saturate(170%);
+  backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.28),
+    inset 0 -1px 0 rgba(255,255,255,.04),
+    inset 0 0 40px rgba(16,240,160,.03),
+    0 24px 70px rgba(0,0,0,.55);
+  position:relative;
+}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.16) 0%,transparent 32%,transparent 70%,rgba(43,140,255,.10) 100%);
+  mix-blend-mode:screen;opacity:.7}
+
+/* ---------- Шапка ---------- */
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:18px 22px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:52px;height:52px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(145deg,rgba(16,240,160,.35),rgba(43,140,255,.35));
+  border:1px solid rgba(255,255,255,.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 30px rgba(16,240,160,.35)}
+.brand h1{margin:0;font-size:clamp(20px,4.6vw,30px);letter-spacing:.5px;line-height:1.1;
+  background:linear-gradient(90deg,var(--emerald),var(--blue-2) 60%,#9ad0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px;letter-spacing:.4px}
+.brand small b{color:#c8f7e4;font-weight:600}
+.top-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top-right .btn{white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.8px;
+  color:#baffe3;background:rgba(16,240,160,.09);border:1px solid rgba(16,240,160,.38);
+  box-shadow:0 0 24px rgba(16,240,160,.15),inset 0 1px 0 rgba(255,255,255,.18)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 10px var(--emerald);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
+
+/* ---------- Кнопки ---------- */
+button{font-family:inherit;color:inherit;cursor:pointer}
+.btn{min-width:0;max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:16px;font-size:14.5px;font-weight:650;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,0,0,.35);
+  transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,rgba(16,240,160,.55),rgba(43,140,255,.55));border-color:rgba(130,255,210,.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 34px rgba(16,240,160,.28),0 0 0 1px rgba(43,140,255,.2)}
+.btn.primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 44px rgba(16,240,160,.42)}
+.btn.big{padding:16px 22px;font-size:16px;width:100%;border-radius:20px}
+.btn.danger{background:linear-gradient(145deg,rgba(255,93,115,.22),rgba(255,93,115,.08));border-color:rgba(255,93,115,.45);color:#ffd5db}
+.btn.small{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn.ghost{background:rgba(255,255,255,.04)}
+
+/* ---------- Вкладки ---------- */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin-bottom:18px;border-radius:22px}
+.tab{padding:14px 10px;border-radius:17px;border:1px solid transparent;background:transparent;font-size:clamp(13px,3.3vw,15.5px);font-weight:700;color:var(--muted);transition:.25s}
+.tab:hover{color:var(--text)}
+.tab.active{color:#fff;background:linear-gradient(135deg,rgba(16,240,160,.30),rgba(43,140,255,.30));
+  border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 26px rgba(16,240,160,.18)}
+.panel{display:none;padding:24px}
+.panel.active{display:block;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+h2.sec{margin:0 0 14px;font-size:15px;letter-spacing:1.2px;text-transform:uppercase;color:#9fe9ca;font-weight:700}
+.block{margin-bottom:24px}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+
+/* ---------- Переключатель типа ---------- */
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);width:100%;max-width:520px}
+.seg button{padding:11px 10px;border-radius:14px;border:1px solid transparent;background:transparent;font-weight:650;font-size:14px;color:var(--muted);transition:.2s}
+.seg button.active{color:#fff;background:linear-gradient(135deg,rgba(16,240,160,.32),rgba(43,140,255,.32));border-color:rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* ---------- Поля ---------- */
+textarea,input[type=password],input[type=text]{
+  width:100%;color:var(--text);font-family:inherit;font-size:15px;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;outline:none;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:150px;line-height:1.5}
+textarea.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+textarea:focus,input:focus{border-color:rgba(16,240,160,.65);box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 0 0 3px rgba(16,240,160,.15)}
+::placeholder{color:#5f7184}
+
+/* ---------- Drop-зона ---------- */
+.drop{border:2px dashed rgba(255,255,255,.22);border-radius:22px;padding:30px 18px;text-align:center;background:rgba(0,0,0,.2);transition:.2s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--emerald);background:rgba(16,240,160,.07);box-shadow:0 0 36px rgba(16,240,160,.15)}
+.drop .ico{font-size:40px;margin-bottom:8px}
+.drop p{margin:4px 0;color:var(--muted);font-size:14px}
+.drop p b{color:var(--text)}
+.preview{margin-top:16px;display:none;text-align:center}
+.preview img{max-width:100%;max-height:340px;border-radius:18px;border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.preview .meta{margin-top:10px;color:var(--muted);font-size:13px}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px;color:var(--muted);user-select:none}
+.check input{width:18px;height:18px;accent-color:var(--emerald)}
+
+/* ---------- Ключи ---------- */
+.keys{display:grid;gap:14px}
+.key{padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
+.key label{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:8px;color:#d6efe5}
+.key label .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;font-size:12px;
+  background:linear-gradient(135deg,var(--emerald),var(--blue));color:#02130c;font-weight:800}
+.key .row{display:flex;gap:8px}
+.key .row input{flex:1;min-width:0}
+.eye{flex:none;width:50px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:18px;transition:.2s}
+.eye:hover{background:rgba(255,255,255,.14)}
+.meter{margin-top:10px}
+.meter .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:99px;transition:width .3s,background .3s}
+.meter .lbl{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
+.lv0 .fill{background:#666}
+.lv1 .fill{background:var(--danger)}
+.lv2 .fill{background:#ff9a5c}
+.lv3 .fill{background:var(--warn)}
+.lv4 .fill{background:linear-gradient(90deg,var(--blue-2),var(--emerald))}
+.lv5 .fill{background:linear-gradient(90deg,var(--emerald),#b6ffe0);box-shadow:0 0 12px var(--emerald)}
+.keygen-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+
+.keycard{display:none;margin-top:14px;padding:16px;border-radius:20px;background:rgba(16,240,160,.06);border:1px solid rgba(16,240,160,.35);box-shadow:0 0 30px rgba(16,240,160,.1)}
+.keycard h3{margin:0 0 10px;font-size:14px;color:#baffe3}
+.keycard .kr{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.keycard .kr span.n{font-weight:800;color:var(--emerald);min-width:28px}
+.keycard .kr code{flex:1;min-width:180px;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.4);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;border:1px solid rgba(255,255,255,.1)}
+
+.rmkey{flex:none;width:50px;border-radius:14px;border:1px solid rgba(255,93,115,.35);background:rgba(255,93,115,.08);font-size:17px;transition:.2s}
+.rmkey:hover:not(:disabled){background:rgba(255,93,115,.22)}
+.rmkey:disabled{opacity:.3;cursor:not-allowed}
+.cnt{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:12px;letter-spacing:.5px;text-transform:none;color:#baffe3;background:rgba(16,240,160,.1);border:1px solid rgba(16,240,160,.3)}
+.key{animation:fadeUp .25s ease both}
+
+.switch{display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:.25s;position:relative}
+.switch:hover{border-color:rgba(0,212,255,.5)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.track{flex:none;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);position:relative;transition:.3s;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#fff,#cfeee0);box-shadow:0 2px 8px rgba(0,0,0,.5);transition:.3s}
+.switch input:checked + .track{background:linear-gradient(135deg,var(--blue-2),var(--emerald));border-color:rgba(255,255,255,.5);box-shadow:0 0 22px rgba(0,212,255,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+.switch input:checked + .track::after{transform:translateX(22px)}
+.switch input:focus-visible + .track{outline:2px solid var(--blue-2);outline-offset:3px}
+.swtxt{font-weight:700;font-size:14.5px;line-height:1.35}
+.swtxt small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:3px}
+.collapse{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s ease,opacity .3s,visibility 0s .4s}
+.collapse.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .4s ease,opacity .3s}
+.collapse>.inner{overflow:hidden;min-height:0}
+.pqpad{padding-top:16px}
+.pqdec{display:none;margin-bottom:24px;padding:16px;border-radius:20px;background:rgba(43,140,255,.08);border:1px solid rgba(0,212,255,.45);box-shadow:0 0 30px rgba(0,212,255,.12)}
+.pqdec.show{display:block;animation:fadeUp .35s ease both}
+.pqbadge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;color:#cdf6ff;background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.5)}
+.modal-ov{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,10,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-ov.show{display:flex;animation:fadeIn .25s ease both}
+.modal{width:min(740px,100%);max-height:92vh;overflow:auto;padding:22px;background:linear-gradient(145deg,rgba(24,34,52,.92),rgba(10,15,26,.92))}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.stego{margin-top:22px;padding:16px;border-radius:20px;background:linear-gradient(145deg,rgba(43,140,255,.11),rgba(16,240,160,.05));border:1px solid rgba(0,212,255,.38);box-shadow:0 0 30px rgba(0,212,255,.08)}
+.stego h3{margin:0 0 6px;font-size:15px;color:#d5f6ff}
+.stegoout{display:none;margin-top:16px;text-align:center}
+.stegoout.show{display:block;animation:fadeUp .35s ease both}
+.stegoout img{max-width:100%;max-height:300px;border-radius:16px;border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.dropzone{transition:.2s}
+.dropzone.over{outline:2px dashed var(--emerald);outline-offset:8px;border-radius:20px;background:rgba(16,240,160,.05)}
+
+.zkpcard{display:none;margin-bottom:24px;padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+.zkpcard.show{display:block;animation:fadeUp .35s ease both}
+.zkpcard.ok{border-color:rgba(16,240,160,.6);background:rgba(16,240,160,.08);box-shadow:0 0 30px rgba(16,240,160,.15)}
+.zkpcard.bad{border-color:rgba(255,93,115,.65);background:rgba(255,93,115,.09)}
+.zkpcard.warn{border-color:rgba(255,198,92,.7);background:rgba(255,198,92,.09)}
+.zkpcard.wait{border-color:rgba(0,212,255,.5);background:rgba(43,140,255,.08)}
+.zkpmsg{font-weight:700;line-height:1.5;font-size:14.5px;word-break:break-word}
+.zkpidbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.zkpidbox code{padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#baffe3;word-break:break-all}
+
+.bundlesum{padding:12px 14px;border-radius:16px;background:rgba(16,240,160,.08);border:1px solid rgba(16,240,160,.38);font-weight:650;font-size:14px;margin:12px 0;word-break:break-word;line-height:1.5}
+.bundlebox{margin-bottom:24px;padding:16px;border-radius:20px;background:linear-gradient(145deg,rgba(255,198,92,.10),rgba(16,240,160,.05));border:1px solid rgba(255,198,92,.42);box-shadow:0 0 30px rgba(255,198,92,.08)}
+
+/* ---------- Анимация слоёв ---------- */
+.stages{display:none;gap:10px;margin:18px 0 6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stages.show{display:grid}
+.stage{padding:14px 10px;border-radius:18px;text-align:center;font-size:12.5px;font-weight:650;color:var(--muted);
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);transition:.3s;position:relative;overflow:hidden}
+.stage .s-ico{display:block;font-size:22px;margin-bottom:6px;filter:grayscale(1);opacity:.6;transition:.3s}
+.stage.active{color:#fff;border-color:rgba(0,212,255,.7);background:rgba(43,140,255,.16);box-shadow:0 0 30px rgba(0,212,255,.3)}
+.stage.active .s-ico{filter:none;opacity:1;animation:spin 1.2s linear infinite}
+.stage.active::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,transparent,var(--blue-2),transparent);animation:sweep 1s linear infinite}
+.stage.done{color:#c9ffe8;border-color:rgba(16,240,160,.6);background:rgba(16,240,160,.12);box-shadow:0 0 26px rgba(16,240,160,.2)}
+.stage.done .s-ico{filter:none;opacity:1}
+.stage.fail{color:#ffd5db;border-color:rgba(255,93,115,.7);background:rgba(255,93,115,.14)}
+.stage.fail .s-ico{filter:none;opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* ---------- Результаты ---------- */
+.result{display:none;margin-top:22px;padding:18px;border-radius:22px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+.result.show{display:block;animation:fadeUp .4s ease both}
+.result.ok{border-color:rgba(16,240,160,.5);box-shadow:0 0 36px rgba(16,240,160,.12)}
+.result.err{border-color:rgba(255,93,115,.55);background:rgba(255,93,115,.07)}
+.result h3{margin:0 0 10px;font-size:15px}
+.result .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.result img.out{max-width:100%;max-height:520px;display:block;margin:8px auto 0;border-radius:18px;border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.errtext{color:#ffd5db;line-height:1.55;font-size:14.5px}
+.errtext code{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.4);color:#ff8fa0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.stat{color:var(--muted);font-size:12.5px;margin-top:8px}
+
+/* ---------- Тосты ---------- */
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(92vw,420px);pointer-events:none}
+.toast{padding:12px 16px;border-radius:16px;font-size:14px;text-align:center;color:#fff;
+  background:linear-gradient(145deg,rgba(30,40,60,.85),rgba(15,20,32,.85));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:toastIn .3s ease both}
+.toast.ok{border-color:rgba(16,240,160,.6)}
+.toast.err{border-color:rgba(255,93,115,.7)}
+.toast.warn{border-color:rgba(255,198,92,.7)}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+footer{margin-top:26px;text-align:center;color:#5f7184;font-size:12.5px;line-height:1.7}
+footer b{color:#8fe9c4}
+
+@media (max-width:620px){
+  .wrap{padding:max(12px,env(safe-area-inset-top)) 12px 48px}
+  .panel{padding:18px 14px}
+  header.top{padding:16px 14px;gap:14px;border-radius:24px}
+  .logo{width:46px;height:46px;font-size:22px;border-radius:14px}
+  .brand{gap:12px}
+  .brand small{font-size:12px;line-height:1.45}
+  .top-right{width:100%;display:grid;grid-template-columns:1fr;gap:10px}
+  .top-right .badge{justify-content:center;font-size:11.5px;letter-spacing:.5px;padding:11px 12px;text-align:center}
+  .top-right .btn{width:100%;white-space:normal;padding:12px 14px;font-size:14px;line-height:1.3}
+  .tabs{border-radius:20px}
+  .tab{padding:12px 6px;font-size:13px;line-height:1.3}
+  .stages{grid-template-columns:1fr}
+  .stage{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px}
+  .stage .s-ico{margin:0}
+  .keycard .kr code{min-width:0;flex:1 1 100%}
+  .keygen-row .btn,.result .acts .btn{flex:1 1 100%}
+  .switch{padding:12px 12px;gap:12px}
+  .swtxt{font-size:14px}
+  .modal{padding:16px 14px}
+  .key{padding:12px}
+  .zkpidbox .btn{flex:1 1 100%}
+  .eye,.rmkey{width:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="space">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+
+  <header class="top glass">
+    <div class="brand">
+      <div class="logo">🛡️</div>
+      <div>
+        <h1>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</h1>
+        <small>Каскад AES-256-GCM (1–8 ключей) · ⚛️ ML-KEM-768 · 🕵️ ZKP · 🧳 XTV-BUNDLE · подразделение <b>Vinget</b></small>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="badge" id="badge"><span class="dot"></span><span id="badgeText">100% OFFLINE · ZERO-SERVER</span></span>
+      <button class="btn small" id="btnQuantum" type="button">⚛️ Квантовые ключи (ML-KEM-768)</button>
+      <button class="btn small" id="btnZkpLab" type="button">🕵️ Тест нулевого разглашения</button>
+      <button class="btn small" id="btnBundle" type="button">🧳 Мастер-пакет (XTV-BUNDLE)</button>
+      <button class="btn danger small" id="btnWipe" type="button">🧹 Очистить все поля и буфер</button>
+    </div>
+  </header>
+
+  <div class="tabs glass" role="tablist">
+    <button class="tab active" data-tab="enc" role="tab" type="button">🔒 Зашифровать (Создать крипто-блок)</button>
+    <button class="tab" data-tab="dec" role="tab" type="button">🔓 Расшифровать (Открыть крипто-блок)</button>
+  </div>
+
+  <!-- ===================== ВКЛАДКА 1: ШИФРОВАНИЕ ===================== -->
+  <section class="panel glass active" id="panel-enc">
+
+    <div class="block">
+      <h2 class="sec">Тип данных</h2>
+      <div class="seg" id="typeSeg">
+        <button type="button" class="active" data-type="text">📝 Текст / Заметка</button>
+        <button type="button" data-type="file">🖼️ Картинка / Файл</button>
+      </div>
+    </div>
+
+    <div class="block" id="encTextBox">
+      <textarea id="encText" placeholder="Введите секретный текст или заметку…" spellcheck="false"></textarea>
+      <div class="stat" id="encTextStat">0 символов</div>
+    </div>
+
+    <div class="block" id="encFileBox" style="display:none">
+      <div class="drop" id="drop" tabindex="0">
+        <div class="ico">🖼️</div>
+        <p><b>Перетащите изображение или файл сюда</b></p>
+        <p>или нажмите, чтобы выбрать</p>
+        <input type="file" id="fileInput" hidden>
+      </div>
+      <label class="check"><input type="checkbox" id="chkCompress" checked> Автоматически сжимать большие изображения (до 2048 px, JPEG)</label>
+      <div class="preview" id="preview">
+        <img id="previewImg" alt="Превью">
+        <div class="meta" id="previewMeta"></div>
+        <div class="acts" style="margin-top:10px;display:flex;justify-content:center">
+          <button class="btn small ghost" id="btnRemoveFile" type="button">✖ Убрать файл</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2 class="sec">Независимые ключи <span class="cnt" id="encKeyCount"></span></h2>
+      <div class="keys" id="encKeys"></div>
+      <div class="keygen-row">
+        <button class="btn" id="btnAddEnc" type="button">➕ Добавить ключ</button>
+        <button class="btn" id="btnGen" type="button">🎲 Сгенерировать случайные ключи</button>
+      </div>
+      <div class="hint" style="margin-top:10px">От 1 до 8 ключей. Каждый ключ — отдельный слой AES-256. Подойдут и 4-значные PIN, и длинные пароли на русском/английском. Порядок ключей важен.</div>
+      <div class="keycard" id="keycard">
+        <h3>🔑 Ваши сгенерированные ключи — сохраните их! Без них данные не восстановить.</h3>
+        <div id="keycardRows"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn small" id="btnCopyAllKeys" type="button">📋 Скопировать все три</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2 class="sec">Постквантовая защита</h2>
+      <label class="switch" for="pqToggle">
+        <input type="checkbox" id="pqToggle">
+        <span class="track"></span>
+        <span class="swtxt">⚛️ Включить постквантовый слой (ML-KEM-768 Hybrid)
+          <small>Поверх каскада паролей добавляется внешний слой на ключе из ML-KEM-768</small></span>
+      </label>
+      <div class="collapse" id="pqCollapse"><div class="inner"><div class="pqpad">
+        <h2 class="sec" style="margin-bottom:8px">Публичный ключ получателя (XTV-PQ-PUB:…)</h2>
+        <textarea id="pqPubIn" class="mono" spellcheck="false" style="min-height:96px" placeholder="XTV-PQ-PUB:…"></textarea>
+        <div class="keygen-row">
+          <button class="btn" id="btnPQTest" type="button">🎲 Вставить тестовый ключ (создать пару для себя)</button>
+          <button class="btn ghost small" id="btnPQOpenFromEnc" type="button">⚛️ Генератор ключей</button>
+        </div>
+        <div class="keycard" id="pqTestCard">
+          <h3>🔑 Секретный ключ этой пары — сохраните его! Он понадобится для расшифровки.</h3>
+          <textarea id="pqTestSec" class="mono" readonly spellcheck="false" style="min-height:96px"></textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn small" id="btnPQTestCopy" type="button">📋 Скопировать</button>
+            <button class="btn small" id="btnPQTestDl" type="button">💾 Скачать ключи (.txt)</button>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:10px">Шифровать может любой, у кого есть публичный ключ. Расшифровать — только владелец секретного ключа и всех паролей. Библиотека ML-KEM подгружается один раз с esm.sh (скачивается только код, ваши данные никуда не отправляются).</div>
+      </div></div></div>
+    </div>
+
+    <div class="block">
+      <h2 class="sec">Доказательство авторства</h2>
+      <label class="switch" for="zkpToggle">
+        <input type="checkbox" id="zkpToggle">
+        <span class="track"></span>
+        <span class="swtxt">🕵️ Включить ZKP-доказательство авторства (Нулевое разглашение)
+          <small>Получатель сможет проверить, что блок подписан владельцем секретного ключа, не узнав сам ключ</small></span>
+      </label>
+      <div class="collapse" id="zkpCollapse"><div class="inner"><div class="pqpad">
+        <h2 class="sec" style="margin-bottom:8px">Секретный мастер-ключ автора (не передаётся в файле)</h2>
+        <div class="key"><div class="row">
+          <input type="password" id="zkpMaster" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Длинная секретная фраза автора">
+          <button type="button" class="eye" id="zkpMasterEye" title="Показать / скрыть" aria-label="Показать или скрыть мастер-ключ">👁️</button>
+        </div>
+        <div class="meter lv0" id="zkpMeter"><div class="bar"><div class="fill"></div></div><div class="lbl"><span class="mlabel">Введите ключ</span><span class="mbits"></span></div></div></div>
+        <div class="zkpidbox">
+          <span class="hint">Ваш публичный отпечаток ZKP-ID:</span>
+          <code id="zkpIdOut">—</code>
+          <button class="btn small" id="btnZkpIdCopy" type="button">📋 Скопировать ZKP-ID</button>
+        </div>
+        <div class="hint" id="zkpWeak" style="color:#ffd9a0;margin-top:8px;display:none">⚠️ Мастер-ключ слабый: публичный ZKP-ID позволяет подбирать его офлайн. Используйте длинную случайную фразу.</div>
+        <div class="hint" style="margin-top:10px">Из мастер-ключа детерминированно строится пара ECDSA P-256; сам ключ в блок не записывается — только публичный ключ и подпись хэша шифротекста (SHA-256). Передайте получателю ZKP-ID по доверенному каналу, чтобы он мог сверить автора.</div>
+      </div></div></div>
+    </div>
+
+    <button class="btn primary big" id="btnEncrypt" type="button">🛡️ Зашифровать тремя ключами</button>
+
+    <div class="stages" id="encStages">
+    </div>
+
+    <div class="result" id="encResult">
+      <h3>✅ Крипто-блок готов</h3>
+      <textarea id="encOut" class="mono" readonly spellcheck="false" style="min-height:220px"></textarea>
+      <div class="stat" id="encOutStat"></div>
+      <div class="acts">
+        <button class="btn primary" id="btnCopyBlock" type="button">📋 Скопировать крипто-блок</button>
+        <button class="btn" id="btnDownloadBlock" type="button">💾 Скачать как .txt файл</button>
+        <button class="btn" id="btnBundleFromEnc" type="button">🧳 Упаковать текущие ключи в один XTV-BUNDLE</button>
+      </div>
+
+      <div class="stego" id="stegoBox">
+        <h3>🖼️ Спрятать внутри картинки (Стеганография PNG)</h3>
+        <div class="hint">Крипто-блок записывается в младшие биты пикселей — на глаз картинка не отличается от обычной. Сам блок остаётся зашифрованным.</div>
+        <div class="acts">
+          <button class="btn primary" id="btnStegoAuto" type="button">🎨 Сгенерировать картинку-контейнер автоматически</button>
+          <button class="btn" id="btnStegoPick" type="button">📂 Выбрать свою картинку-обложку (из файлов)</button>
+          <input type="file" id="stegoFile" accept=".png,.jpg,.jpeg,.webp,application/octet-stream" hidden>
+        </div>
+        <div class="stegoout" id="stegoOut">
+          <img id="stegoPreview" alt="Стего-картинка">
+          <div class="stat" id="stegoInfo"></div>
+          <div class="acts" style="justify-content:center">
+            <button class="btn primary" id="btnStegoDl" type="button">⬇️ Скачать стего-картинку (.png)</button>
+          </div>
+          <div class="hint" style="margin-top:10px">💡 Отправляйте PNG как «Файл / Документ», чтобы мессенджер не сжал пиксели — иначе скрытые данные будут потеряны.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ВКЛАДКА 2: РАСШИФРОВКА ===================== -->
+  <section class="panel glass" id="panel-dec">
+
+    <div class="block dropzone" id="decDrop">
+      <h2 class="sec">Крипто-блок</h2>
+      <textarea id="decIn" class="mono" spellcheck="false" placeholder="-----BEGIN XCORTEX TRIVAULT v1-----&#10;…вставьте зашифрованный блок…&#10;-----END XCORTEX TRIVAULT-----"></textarea>
+      <div class="keygen-row">
+        <button class="btn" id="btnLoadTxt" type="button">📂 Загрузить файл (.txt или стего .png)</button>
+        <input type="file" id="txtInput" accept=".txt,.png,text/plain,application/octet-stream" hidden>
+        <button class="btn ghost small" id="btnPaste" type="button">📥 Вставить из буфера</button>
+      </div>
+      <div class="hint" style="margin-top:10px">Можно перетащить сюда файл .txt или стего-PNG — блок извлечётся автоматически.</div>
+    </div>
+
+    <div class="zkpcard" id="zkpDecCard">
+      <div class="zkpmsg" id="zkpDecMsg"></div>
+      <div class="stat" id="zkpDecDetail"></div>
+      <div style="margin-top:12px">
+        <label class="hint" for="zkpExpectId">Ожидаемый ZKP-ID автора (необязательно — для сверки)</label>
+        <input type="text" id="zkpExpectId" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="margin-top:6px">
+      </div>
+    </div>
+
+    <div class="bundlebox" id="bundleBox">
+      <h2 class="sec" style="margin:0 0 8px">🧳 Быстрая разблокировка через XTV-BUNDLE</h2>
+      <textarea id="bundleIn" class="mono" spellcheck="false" style="min-height:84px" placeholder="XTV-BUNDLE:…"></textarea>
+      <div class="keygen-row">
+        <button class="btn small" id="btnBundleLoad" type="button">📂 Загрузить .xtvkey</button>
+        <input type="file" id="bundleFile" accept=".xtvkey,.txt,text/plain,application/octet-stream" hidden>
+      </div>
+      <label class="hint" for="bundleUnlockPass" style="display:block;margin:12px 0 6px">Единая кодовая фраза</label>
+      <div class="key" style="padding:0;border:0;background:none"><div class="row">
+        <input type="password" id="bundleUnlockPass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Кодовая фраза из головы">
+        <button type="button" class="eye" id="bundleUnlockEye" aria-label="Показать или скрыть фразу">👁️</button>
+      </div></div>
+      <div style="margin-top:12px"><button class="btn primary big" id="btnBundleUnlock" type="button">⚡ Распаковать и подставить все ключи</button></div>
+      <div class="hint" id="bundleUnlockMsg" style="margin-top:10px"></div>
+    </div>
+
+    <div class="pqdec" id="pqDecBox">
+      <div class="pqbadge">⚛️ Обнаружен постквантовый слой ML-KEM-768</div>
+      <h2 class="sec" style="margin:12px 0 8px">Секретный приватный ключ (XTV-PQ-SEC:…)</h2>
+      <textarea id="pqSecIn" class="mono" spellcheck="false" style="min-height:96px" placeholder="XTV-PQ-SEC:…"></textarea>
+      <div class="keygen-row">
+        <button class="btn small ghost" id="btnPQUseDec" type="button" style="display:none">📥 Подставить мой тестовый секретный ключ</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2 class="sec">Ключи <span class="cnt" id="decKeyCount"></span></h2>
+      <div class="hint" id="decInfo" style="margin-bottom:12px;color:#9fe9ca"></div>
+      <div class="keys" id="decKeys"></div>
+      <div class="keygen-row">
+        <button class="btn" id="btnAddDec" type="button">➕ Добавить ключ</button>
+        <span class="hint">Число строк подстроится само, когда вы вставите крипто-блок.</span>
+      </div>
+    </div>
+
+    <button class="btn primary big" id="btnDecrypt" type="button">🔑 Расшифровать данные</button>
+
+    <div class="stages" id="decStages">
+    </div>
+
+    <div class="result" id="decResult"></div>
+  </section>
+
+  <footer>
+    <b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</b> · Vinget · PBKDF2-SHA512 ×150 000 · AES-256-GCM ×(1–8 слоёв) · ML-KEM-768 (опц.)<br>
+    Все операции выполняются локально в вашем браузере. Данные никуда не отправляются.
+  </footer>
+</div>
+
+<div class="modal-ov" id="pqModal" role="dialog" aria-modal="true" aria-label="Квантовые ключи ML-KEM-768">
+  <div class="modal glass">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+      <h2 class="sec" style="margin:0">⚛️ Квантовые ключи · ML-KEM-768</h2>
+      <button class="btn small" id="btnPQClose" type="button">✖ Закрыть</button>
+    </div>
+    <p class="hint" style="margin-top:0">ML-KEM-768 (CRYSTALS-Kyber, NIST FIPS 203) — криптография на решётках, устойчивая к квантовым компьютерам. Публичный ключ можно отдавать отправителю, секретный храните только у себя.</p>
+    <button class="btn primary big" id="btnPQGen" type="button">⚡ Сгенерировать пару ключей ML-KEM-768</button>
+    <div id="pqKeysOut" style="display:none;margin-top:18px">
+      <h2 class="sec" style="margin-bottom:8px">Публичный ключ получателя</h2>
+      <textarea id="pqPubOut" class="mono" readonly spellcheck="false" style="min-height:90px"></textarea>
+      <div class="stat" id="pqPubStat"></div>
+      <div style="margin:8px 0 18px"><button class="btn small" id="btnPQCopyPub" type="button">📋 Скопировать</button></div>
+      <h2 class="sec" style="margin-bottom:8px">Секретный приватный ключ</h2>
+      <textarea id="pqSecOut" class="mono" readonly spellcheck="false" style="min-height:90px"></textarea>
+      <div class="stat" id="pqSecStat"></div>
+      <div style="margin:8px 0 6px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn small" id="btnPQCopySec" type="button">📋 Скопировать</button>
+        <button class="btn small primary" id="btnPQDownload" type="button">💾 Скачать ключи (.txt)</button>
+      </div>
+      <div class="hint" style="margin-top:10px">Секретный ключ никуда не отправляется. Потеряете его — данные с постквантовым слоем не восстановить.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-ov" id="zkpModal" role="dialog" aria-modal="true" aria-label="ZKP-лаборатория">
+  <div class="modal glass">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+      <h2 class="sec" style="margin:0">🕵️ ZKP-лаборатория</h2>
+      <button class="btn small" id="btnZkpClose" type="button">✖ Закрыть</button>
+    </div>
+    <p class="hint" style="margin-top:0">Докажите, что знаете секретное слово, не показывая его. Из слова строится ключ ECDSA P-256, а доказательство — подпись вашего сообщения-вызова. Проверяющему достаточно публичных данных: слово никогда не передаётся.</p>
+
+    <h2 class="sec" style="margin:18px 0 8px">1 · Создать доказательство</h2>
+    <div class="key"><label for="labSecret">Секретное слово или фраза</label>
+      <div class="row"><input type="password" id="labSecret" autocomplete="off" spellcheck="false" placeholder="Ваш секрет">
+      <button type="button" class="eye" id="labSecretEye" aria-label="Показать или скрыть секрет">👁️</button></div>
+      <div class="meter lv0" id="labMeter"><div class="bar"><div class="fill"></div></div><div class="lbl"><span class="mlabel">Введите ключ</span><span class="mbits"></span></div></div>
+    </div>
+    <div class="hint" id="labWeak" style="color:#ffd9a0;margin:8px 0;display:none">⚠️ Короткий секрет можно подобрать по публичному ZKP-ID. Для настоящих задач берите длинную фразу.</div>
+    <label class="hint" for="labChallenge" style="display:block;margin:12px 0 6px">Сообщение-вызов (challenge) — на нём строится доказательство</label>
+    <input type="text" id="labChallenge" autocomplete="off" spellcheck="false">
+    <div style="margin-top:12px"><button class="btn primary big" id="btnLabProve" type="button">🧪 Создать ZKP-доказательство</button></div>
+    <div id="labProveOut" style="display:none;margin-top:14px">
+      <div class="zkpidbox"><span class="hint">Ваш ZKP-ID:</span><code id="labIdOut"></code><button class="btn small" id="btnLabIdCopy" type="button">📋 Копировать</button></div>
+      <textarea id="labProof" class="mono" readonly spellcheck="false" style="min-height:96px;margin-top:10px"></textarea>
+      <div style="margin-top:8px"><button class="btn small" id="btnLabProofCopy" type="button">📋 Скопировать доказательство</button></div>
+      <div class="hint" style="margin-top:8px">Секретное слово здесь не содержится. Передайте доказательство на другое устройство или вкладку и проверьте его ниже.</div>
+    </div>
+
+    <h2 class="sec" style="margin:24px 0 8px">2 · Проверить (можно на другом устройстве)</h2>
+    <textarea id="labProofIn" class="mono" spellcheck="false" style="min-height:96px" placeholder="XTV-ZKP:…"></textarea>
+    <label class="hint" for="labExpectId" style="display:block;margin:12px 0 6px">Ожидаемый ZKP-ID (необязательно — публичный отпечаток, который вам давали ранее)</label>
+    <input type="text" id="labExpectId" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="btnLabVerify" type="button">🔎 Проверить доказательство</button>
+      <button class="btn" id="btnLabTamper" type="button">🧨 Подделать 1 бит и проверить</button>
+    </div>
+    <div class="zkpcard" id="labResult" style="margin:14px 0 0"><div class="zkpmsg" id="labResultMsg"></div><div class="stat" id="labResultDetail"></div></div>
+  </div>
+</div>
+
+<div class="modal-ov" id="bundleModal" role="dialog" aria-modal="true" aria-label="XTV-BUNDLE">
+  <div class="modal glass">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+      <h2 class="sec" style="margin:0">🧳 XTV-BUNDLE · Мастер-пакет</h2>
+      <button class="btn small" id="btnBundleClose" type="button">✖ Закрыть</button>
+    </div>
+    <p class="hint" style="margin-top:0">Все ваши ключи в одной строке. Данные сжимаются gzip, затем шифруются на единой кодовой фразе (PBKDF2-SHA512 ×300 000 + AES-256-GCM). Храните пакет отдельно от крипто-блока: пакет вместе с фразой открывает всё.</p>
+    <div class="bundlesum" id="bundleSummary"></div>
+    <div class="keygen-row" style="margin-top:0"><button class="btn small" id="btnBundleCapture" type="button">🔄 Подхватить из вкладки «Зашифровать»</button></div>
+
+    <h2 class="sec" style="margin:18px 0 8px">Пароли <span class="cnt" id="bundleKeyCount"></span></h2>
+    <div class="keys" id="bundleKeys"></div>
+    <div class="keygen-row"><button class="btn small" id="btnBundleAddKey" type="button">➕ Добавить пароль</button></div>
+
+    <h2 class="sec" style="margin:18px 0 8px">Секретный ключ ML-KEM-768 (необязательно)</h2>
+    <textarea id="bundlePqSec" class="mono" spellcheck="false" style="min-height:84px" placeholder="XTV-PQ-SEC:…"></textarea>
+
+    <h2 class="sec" style="margin:18px 0 8px">Мастер-ключ ZKP (необязательно)</h2>
+    <div class="key" style="padding:0;border:0;background:none"><div class="row">
+      <input type="password" id="bundleZkp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Мастер-ключ автора">
+      <button type="button" class="eye" id="bundleZkpEye" aria-label="Показать или скрыть мастер-ключ">👁️</button>
+    </div></div>
+
+    <h2 class="sec" style="margin:18px 0 8px">Единая кодовая фраза (мастер-пароль из головы)</h2>
+    <div class="key"><div class="row">
+      <input type="password" id="bundlePass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Кодовая фраза">
+      <button type="button" class="eye" id="bundlePassEye" aria-label="Показать или скрыть фразу">👁️</button>
+    </div>
+    <div class="meter lv0" id="bundleMeter"><div class="bar"><div class="fill"></div></div><div class="lbl"><span class="mlabel">Введите ключ</span><span class="mbits"></span></div></div>
+    <div class="row" style="margin-top:10px"><input type="password" id="bundlePass2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Повторите фразу (защита от опечатки)"></div></div>
+    <div class="hint" id="bundleWeak" style="color:#ffd9a0;margin:8px 0;display:none">⚠️ Слабая фраза: её можно подобрать офлайн, и тогда вскроются все ключи пакета. Берите длинную фразу.</div>
+
+    <div style="margin-top:14px"><button class="btn primary big" id="btnBundleBuild" type="button">🔐 Собрать единый XTV-BUNDLE</button></div>
+    <div id="bundleResult" style="display:none;margin-top:16px">
+      <textarea id="bundleOut" class="mono" readonly spellcheck="false" style="min-height:120px"></textarea>
+      <div class="stat" id="bundleStat"></div>
+      <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+        <button class="btn primary" id="btnBundleCopy" type="button">📋 Скопировать XTV-BUNDLE</button>
+        <button class="btn" id="btnBundleDl" type="button">💾 Скачать файл ключей (.xtvkey)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================  КОНСТАНТЫ  ===================== */
+const HEADER = '-----BEGIN XCORTEX TRIVAULT v1-----';
+const FOOTER = '-----END XCORTEX TRIVAULT-----';
+const MAGIC_V2 = [0x58, 0x54, 0x56, 0x32];    // "XTV2"
+const MAGIC_V3 = [0x58, 0x54, 0x56, 0x33];    // "XTV3"
+const MIN_KEYS = 1, MAX_KEYS = 8;
+const PQ_PUB_LEN = 1184, PQ_SEC_LEN = 2400, PQ_CT_LEN = 1088;
+const PQ_PUB_PREFIX = 'XTV-PQ-PUB:', PQ_SEC_PREFIX = 'XTV-PQ-SEC:';
+const PQ_URL = 'https://esm.sh/@noble/post-quantum@0.2.1/ml-kem.js';
+const MAGIC_V4 = [0x58, 0x54, 0x56, 0x34];    // "XTV4"
+const ZKP_HDR = 4 + 65 + 64;                     // XTV4 | pub (65) | подпись (64) | внутренний контейнер
+const PBKDF2_ITER = 150000;
+const SALT_LEN = 16, IV_LEN = 12, TAG_LEN = 16;
+const MAX_FILE = 25 * 1024 * 1024;
+
+const enc = new TextEncoder();
+const dec = new TextDecoder('utf-8');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* =====================  ТОСТЫ  ===================== */
+function toast(msg, type = 'ok', ms = 3200) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 320); }, ms);
+}
+
+/* =====================  BASE64 (чанками по 8192 байта)  ===================== */
+function bytesToB64(bytes) {
+  const CHUNK = 8192;
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+  }
+  return btoa(parts.join(''));
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function wrapLines(s, n = 76) {
+  const out = [];
+  for (let i = 0; i < s.length; i += n) out.push(s.slice(i, i + n));
+  return out.join('\n');
+}
+function fmtSize(n) {
+  if (n < 1024) return n + ' Б';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' КБ';
+  return (n / 1048576).toFixed(2) + ' МБ';
+}
+
+/* =====================  КРИПТО-ЯДРО  ===================== */
+function ensureCrypto() {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error('Web Crypto API недоступен. Откройте файл через file:// или https:// в современном браузере.');
+  }
+}
+async function deriveKey(password, salt) {
+  const material = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: PBKDF2_ITER, hash: 'SHA-512' },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+async function aesEncrypt(key, iv, data) {
+  return new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data));
+}
+async function aesDecrypt(key, iv, data) {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data));
+}
+
+/* Контейнеры:
+   XTV1 (старый, всегда 3 слоя): "XTV1" | salt×3 | iv×3 | шифротекст
+   XTV2: "XTV2" | n | salt×n | iv×n | шифротекст каскада
+   XTV3: "XTV3" | n | KEM-капсула (1088) | hkdfSalt (16) | iv (12) | AES-GCM( пакет XTV2 ), AAD = весь заголовок */
+function peekBlock(text) {
+  const m = text.match(/-----BEGIN XCORTEX TRIVAULT v1-----([\s\S]*?)(?:-----END XCORTEX TRIVAULT-----|$)/);
+  if (!m) return null;
+  const b = m[1].replace(/\s+/g, '');
+  if (b.length < 8 || !/^[A-Za-z0-9+/]{8}/.test(b)) return null;
+  let r;
+  try { r = b64ToBytes(b.slice(0, 8)); } catch (e) { return null; }
+  if (r[0] !== 0x58 || r[1] !== 0x54 || r[2] !== 0x56) return null;
+  if (r[3] === 0x31) return { n: 3, pq: false, zkp: false };
+  if (r[3] === 0x32 && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: false, zkp: false };
+  if (r[3] === 0x33 && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: true, zkp: false };
+  if (r[3] === 0x34) {
+    if (b.length < 192 || !/^[A-Za-z0-9+/]{192}/.test(b)) return null;
+    let q;
+    try { q = b64ToBytes(b.slice(0, 192)); } catch (e) { return null; }
+    const t = ZKP_HDR;
+    if (q[t] !== 0x58 || q[t + 1] !== 0x54 || q[t + 2] !== 0x56) return null;
+    if (q[t + 3] === 0x32 && q[t + 4] >= MIN_KEYS && q[t + 4] <= MAX_KEYS) return { n: q[t + 4], pq: false, zkp: true };
+    if (q[t + 3] === 0x33 && q[t + 4] >= MIN_KEYS && q[t + 4] <= MAX_KEYS) return { n: q[t + 4], pq: true, zkp: true };
+  }
+  return null;
+}
+
+function extractRaw(text) {
+  const m = text.match(/-----BEGIN XCORTEX TRIVAULT v1-----([\s\S]*?)-----END XCORTEX TRIVAULT-----/);
+  if (!m) throw new FormatError('Не найдена обёртка «-----BEGIN XCORTEX TRIVAULT v1-----» … «-----END XCORTEX TRIVAULT-----».');
+  const b64 = m[1].replace(/\s+/g, '');
+  if (!b64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw new FormatError('Блок содержит недопустимые символы — возможно, он был скопирован не полностью.');
+  let raw;
+  try { raw = b64ToBytes(b64); } catch (e) { throw new FormatError('Не удалось декодировать Base64.'); }
+  if (raw.length < 8) throw new FormatError('Крипто-блок слишком короткий или повреждён.');
+  if (raw[0] !== 0x58 || raw[1] !== 0x54 || raw[2] !== 0x56) throw new FormatError('Неверная сигнатура: это не блок TriVault.');
+  return raw;
+}
+function wrapBlock(raw) { return HEADER + '\n' + wrapLines(bytesToB64(raw)) + '\n' + FOOTER; }
+
+/* Каскад из n паролей → бинарный пакет XTV2 */
+async function cascadeEncryptRaw(payloadBytes, keys, onStage) {
+  ensureCrypto();
+  const n = keys.length;
+  if (n < MIN_KEYS || n > MAX_KEYS) throw new Error(`Количество ключей: от ${MIN_KEYS} до ${MAX_KEYS}`);
+  const salts = keys.map(() => crypto.getRandomValues(new Uint8Array(SALT_LEN)));
+  const ivs = keys.map(() => crypto.getRandomValues(new Uint8Array(IV_LEN)));
+  let data = payloadBytes;
+  for (let i = 0; i < n; i++) {
+    onStage && onStage(i, 'active');
+    const k = await deriveKey(keys[i], salts[i]);
+    data = await aesEncrypt(k, ivs[i], data);
+    await sleep(320);
+    onStage && onStage(i, 'done');
+  }
+  const out = new Uint8Array(5 + n * (SALT_LEN + IV_LEN) + data.length);
+  out.set(MAGIC_V2, 0);
+  out[4] = n;
+  let o = 5;
+  salts.forEach(s => { out.set(s, o); o += SALT_LEN; });
+  ivs.forEach(v => { out.set(v, o); o += IV_LEN; });
+  out.set(data, o);
+  return out;
+}
+async function cascadeEncrypt(payloadBytes, keys, onStage) {
+  return wrapBlock(await cascadeEncryptRaw(payloadBytes, keys, onStage));
+}
+
+function parseInner(raw) {
+  if (raw.length < 8) throw new FormatError('Крипто-блок слишком короткий или повреждён.');
+  let n, o;
+  if (raw[3] === 0x31) { n = 3; o = 4; }
+  else if (raw[3] === 0x32) {
+    n = raw[4];
+    if (!(n >= MIN_KEYS && n <= MAX_KEYS)) throw new FormatError('Повреждён заголовок: неверное число слоёв.');
+    o = 5;
+  } else throw new FormatError('Неизвестная версия формата блока.');
+  if (raw.length < o + n * (SALT_LEN + IV_LEN) + n * TAG_LEN) throw new FormatError('Крипто-блок слишком короткий или повреждён.');
+  const salts = [], ivs = [];
+  for (let i = 0; i < n; i++) { salts.push(raw.slice(o, o + SALT_LEN)); o += SALT_LEN; }
+  for (let i = 0; i < n; i++) { ivs.push(raw.slice(o, o + IV_LEN)); o += IV_LEN; }
+  return { n, salts, ivs, data: raw.slice(o) };
+}
+
+/* Расшифровка каскада: слои n → … → 1 */
+async function cascadeDecryptRaw(raw, keys, onStage) {
+  ensureCrypto();
+  const b = parseInner(raw);
+  if (keys.length !== b.n) throw new FormatError(`Этот блок защищён ключами: ${b.n}, а введено: ${keys.length}. Измените число строк с ключами.`);
+  let data = b.data;
+  for (let idx = 0; idx < b.n; idx++) {
+    const layer = b.n - 1 - idx;
+    onStage && onStage(idx, 'active');
+    const k = await deriveKey(keys[layer], b.salts[layer]);
+    try {
+      data = await aesDecrypt(k, b.ivs[layer], data);
+    } catch (e) {
+      onStage && onStage(idx, 'fail');
+      throw new AuthError(b.n);
+    }
+    await sleep(320);
+    onStage && onStage(idx, 'done');
+  }
+  return data;
+}
+async function cascadeDecrypt(text, keys, onStage) {
+  return cascadeDecryptRaw(extractRaw(text), keys, onStage);
+}
+
+/* ---------- Постквантовый слой ML-KEM-768 ---------- */
+let pqLib = null, pqLoading = null;
+async function loadPQ() {
+  if (pqLib) return pqLib;
+  if (!pqLoading) {
+    pqLoading = (async () => {
+      let mod;
+      try { mod = await import(PQ_URL); }
+      catch (e) { throw new PQLoadError('Не удалось загрузить библиотеку ML-KEM с esm.sh. Для первого запуска постквантового слоя нужен интернет. (' + (e && e.message || e) + ')'); }
+      const kem = mod && (mod.ml_kem768 || (mod.default && mod.default.ml_kem768));
+      if (!kem || typeof kem.encapsulate !== 'function' || typeof kem.decapsulate !== 'function' || typeof kem.keygen !== 'function') {
+        throw new PQLoadError('Библиотека загружена, но не содержит ml_kem768 (encapsulate / decapsulate / keygen).');
+      }
+      pqLib = kem;
+      return kem;
+    })();
+    pqLoading.catch(() => { pqLoading = null; });
+  }
+  return pqLoading;
+}
+
+function parsePQKey(str, kind) {
+  const prefix = kind === 'PUB' ? PQ_PUB_PREFIX : PQ_SEC_PREFIX;
+  const expect = kind === 'PUB' ? PQ_PUB_LEN : PQ_SEC_LEN;
+  const t = (str || '').trim().replace(/\s+/g, '');
+  if (!t) throw new PQKeyError(kind === 'PUB' ? 'Вставьте публичный ключ получателя (XTV-PQ-PUB:…).' : 'Введите секретный приватный ключ (XTV-PQ-SEC:…).');
+  if (!t.startsWith(prefix)) {
+    if (t.startsWith('XTV-PQ-')) throw new PQKeyError(`Вы вставили ключ другого типа: здесь нужен ключ, начинающийся с «${prefix}».`);
+    throw new PQKeyError(`Ключ должен начинаться с «${prefix}».`);
+  }
+  const b64 = t.slice(prefix.length);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw new PQKeyError('Ключ содержит недопустимые символы — он скопирован не полностью или повреждён.');
+  let bytes;
+  try { bytes = b64ToBytes(b64); } catch (e) { throw new PQKeyError('Не удалось декодировать ключ из Base64.'); }
+  if (bytes.length !== expect) throw new PQKeyError(`Неверная длина ключа: ${bytes.length} Б, ожидается ${expect} Б. Возможно, ключ скопирован не полностью.`);
+  return bytes;
+}
+
+async function pqDeriveKey(sharedSecret, salt) {
+  const km = await crypto.subtle.importKey('raw', sharedSecret, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: enc.encode('XCORTEX TriVault XTV3 ML-KEM-768 -> AES-256-GCM') },
+    km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+
+/* Внешний слой: пакет XTV2 → контейнер XTV3 */
+async function pqWrap(innerRaw, pubBytes, kem) {
+  ensureCrypto();
+  const n = innerRaw[4];
+  const res = kem.encapsulate(pubBytes);
+  const ct = res.cipherText, ss = res.sharedSecret;
+  if (!ct || ct.length !== PQ_CT_LEN || !ss || ss.length !== 32) throw new Error('ML-KEM вернул неожиданный размер капсулы или общего секрета.');
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+  const iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+  const header = new Uint8Array(5 + PQ_CT_LEN + SALT_LEN + IV_LEN);
+  header.set(MAGIC_V3, 0);
+  header[4] = n;
+  header.set(ct, 5);
+  header.set(salt, 5 + PQ_CT_LEN);
+  header.set(iv, 5 + PQ_CT_LEN + SALT_LEN);
+  const key = await pqDeriveKey(ss, salt);
+  ss.fill(0);
+  const body = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: header }, key, innerRaw));
+  const out = new Uint8Array(header.length + body.length);
+  out.set(header, 0);
+  out.set(body, header.length);
+  return out;
+}
+
+async function pqUnwrap(raw, secBytes, kem) {
+  ensureCrypto();
+  const HDR = 5 + PQ_CT_LEN + SALT_LEN + IV_LEN;
+  const n = raw[4];
+  if (raw.length < HDR + TAG_LEN || !(n >= MIN_KEYS && n <= MAX_KEYS)) throw new FormatError('Постквантовый контейнер слишком короткий или повреждён.');
+  const header = raw.slice(0, HDR);
+  const ct = raw.slice(5, 5 + PQ_CT_LEN);
+  const salt = raw.slice(5 + PQ_CT_LEN, 5 + PQ_CT_LEN + SALT_LEN);
+  const iv = raw.slice(5 + PQ_CT_LEN + SALT_LEN, HDR);
+  const body = raw.slice(HDR);
+  let ss;
+  try { ss = kem.decapsulate(ct, secBytes); }
+  catch (e) { throw new PQKeyError('ML-KEM отклонил секретный ключ или капсулу: ' + (e && e.message || e)); }
+  const key = await pqDeriveKey(ss, salt);
+  ss.fill(0);
+  let inner;
+  try { inner = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: header }, key, body)); }
+  catch (e) { throw new PQAuthError(); }
+  if (inner[0] !== 0x58 || inner[1] !== 0x54 || inner[2] !== 0x56 || inner[3] !== 0x32 || inner[4] !== n) {
+    throw new FormatError('Внутренний пакет не совпадает с заголовком контейнера XTV3.');
+  }
+  return inner;
+}
+
+/* ---------- ZKP: доказательство владения ключом (ECDSA P-256 + SHA-256) ----------
+   Секретный скаляр d = PBKDF2-SHA512(мастер-ключ), публичная точка Q = d·G (BigInt-арифметика P-256 —
+   Web Crypto не умеет получать публичный ключ из d). Подпись и проверка выполняет Web Crypto.
+   XTV4: "XTV4" | pub (65, uncompressed) | sig (64, r||s) | внутренний контейнер XTV2/XTV3.
+   Подписывается: домен || SHA-256(внутренний контейнер). */
+const ZKP_ITER = 300000;
+const ZKP_DOMAIN = enc.encode('XCORTEX-TRIVAULT-ZKP-v1');
+const LAB_DOMAIN = enc.encode('XCORTEX-TRIVAULT-ZKP-LAB-v1');
+const P256 = {
+  p: 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn,
+  n: 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+  a: 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffcn,
+  gx: 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,
+  gy: 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n
+};
+const md = (a, m = P256.p) => { const r = a % m; return r >= 0n ? r : r + m; };
+function modInv(a, m) {
+  let r0 = md(a, m), r1 = m, s0 = 1n, s1 = 0n;
+  while (r1 !== 0n) {
+    const q = r0 / r1;
+    [r0, r1] = [r1, r0 - q * r1];
+    [s0, s1] = [s1, s0 - q * s1];
+  }
+  if (r0 !== 1n) throw new Error('modInv: нет обратного элемента');
+  return md(s0, m);
+}
+function ecAdd(P, Q) {
+  if (!P) return Q;
+  if (!Q) return P;
+  const [x1, y1] = P, [x2, y2] = Q;
+  let l;
+  if (x1 === x2) {
+    if (md(y1 + y2) === 0n) return null;
+    l = md((3n * x1 * x1 + P256.a) * modInv(2n * y1, P256.p));
+  } else {
+    l = md((y2 - y1) * modInv(x2 - x1, P256.p));
+  }
+  const x3 = md(l * l - x1 - x2);
+  return [x3, md(l * (x1 - x3) - y1)];
+}
+function ecMul(k, P) {
+  let R = null, A = P;
+  while (k > 0n) {
+    if (k & 1n) R = ecAdd(R, A);
+    A = ecAdd(A, A);
+    k >>= 1n;
+  }
+  return R;
+}
+function bigToBytes(x, len = 32) {
+  const out = new Uint8Array(len);
+  for (let i = len - 1; i >= 0; i--) { out[i] = Number(x & 0xffn); x >>= 8n; }
+  return out;
+}
+function bytesToBig(b) { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; }
+function b64url(bytes) { return bytesToB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function concatBytes(...arrs) {
+  const out = new Uint8Array(arrs.reduce((n, a) => n + a.length, 0));
+  let o = 0;
+  for (const a of arrs) { out.set(a, o); o += a.length; }
+  return out;
+}
+async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+async function zkpIdOf(pub) {
+  const h = hex((await sha256(pub)).slice(0, 8)).toUpperCase();
+  return h.match(/.{4}/g).join('-');
+}
+const normId = s => (s || '').replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+
+let zkpCache = null; // { master, pub, id, key } — секретный скаляр d нигде не сохраняется
+async function zkpIdentity(master) {
+  if (zkpCache && zkpCache.master === master) return zkpCache;
+  ensureCrypto();
+  const km = await crypto.subtle.importKey('raw', enc.encode(master.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: enc.encode('XCORTEX-TriVault-ZKP-seed-v1'), iterations: ZKP_ITER, hash: 'SHA-512' }, km, 512));
+  const d = md(bytesToBig(bits), P256.n - 1n) + 1n;
+  const Q = ecMul(d, [P256.gx, P256.gy]);
+  const x = bigToBytes(Q[0]), y = bigToBytes(Q[1]);
+  const pub = concatBytes(new Uint8Array([4]), x, y);
+  const jwk = { kty: 'EC', crv: 'P-256', d: b64url(bigToBytes(d)), x: b64url(x), y: b64url(y), ext: true };
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  zkpCache = { master, pub, id: await zkpIdOf(pub), key };
+  return zkpCache;
+}
+async function zkpVerifySig(pub, sig, msg) {
+  try {
+    const k = await crypto.subtle.importKey('raw', pub, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, sig, msg);
+  } catch (e) { return false; }
+}
+async function zkpMsg(innerRaw) {
+  const h = await sha256(innerRaw);
+  return { msg: concatBytes(ZKP_DOMAIN, h), hash: hex(h) };
+}
+async function zkpWrap(innerRaw, idn) {
+  const { msg } = await zkpMsg(innerRaw);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, idn.key, msg));
+  if (sig.length !== 64) throw new Error('ECDSA вернул подпись неожиданной длины.');
+  if (!(await zkpVerifySig(idn.pub, sig, msg))) throw new Error('Самопроверка ZKP-подписи не пройдена.');
+  return concatBytes(new Uint8Array(MAGIC_V4), idn.pub, sig, innerRaw);
+}
+async function zkpVerifyRaw(raw) {
+  if (raw.length < ZKP_HDR + 8) throw new FormatError('ZKP-контейнер слишком короткий или повреждён.');
+  const pub = raw.slice(4, 69), sig = raw.slice(69, ZKP_HDR), inner = raw.slice(ZKP_HDR);
+  const { msg, hash } = await zkpMsg(inner);
+  const ok = await zkpVerifySig(pub, sig, msg);
+  return { ok, id: await zkpIdOf(pub), hash };
+}
+/* ZKP-лаборатория: доказательство знания секрета для произвольного сообщения-вызова */
+async function labMsg(cb) { return concatBytes(LAB_DOMAIN, await sha256(cb)); }
+async function zkpLabProve(idn, challenge) {
+  const cb = enc.encode(challenge);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, idn.key, await labMsg(cb)));
+  return 'XTV-ZKP:' + bytesToB64(concatBytes(idn.pub, sig, cb));
+}
+function zkpLabParse(str) {
+  const t = (str || '').trim().replace(/\s+/g, '');
+  if (!t.startsWith('XTV-ZKP:')) throw new ZkpError('Доказательство должно начинаться с «XTV-ZKP:».');
+  const b = t.slice(8);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b)) throw new ZkpError('Доказательство содержит недопустимые символы.');
+  let bytes;
+  try { bytes = b64ToBytes(b); } catch (e) { throw new ZkpError('Не удалось декодировать доказательство.'); }
+  if (bytes.length < 129) throw new ZkpError('Доказательство слишком короткое или повреждено.');
+  return bytes;
+}
+async function zkpLabVerifyBytes(bytes) {
+  const pub = bytes.slice(0, 65), sig = bytes.slice(65, 129), cb = bytes.slice(129);
+  const ok = await zkpVerifySig(pub, sig, await labMsg(cb));
+  return { ok, id: await zkpIdOf(pub), challenge: dec.decode(cb) };
+}
+
+/* ---------- XTV-BUNDLE: единая связка ключей ----------
+   XTV-BUNDLE:<base64( "XTB1" | flag (1 = gzip, 0 = без сжатия) | salt (16) | iv (12) | AES-GCM( gzip(JSON) ) )>
+   JSON: { v: 1, passwords: [...], pqSec?: "XTV-PQ-SEC:…", zkpSecret?: "…" }
+   Ключ: PBKDF2-SHA512 ×300 000 от единой кодовой фразы; AAD = заголовок (33 байта). */
+const BUNDLE_MAGIC = [0x58, 0x54, 0x42, 0x31];
+const BUNDLE_ITER = 300000;
+const BUNDLE_PREFIX = 'XTV-BUNDLE:';
+const BUNDLE_HDR = 4 + 1 + SALT_LEN + IV_LEN;
+const BUNDLE_MAX = 2 * 1024 * 1024;
+
+async function deriveKeyIter(password, salt, iterations) {
+  const material = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations, hash: 'SHA-512' }, material,
+    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function gzipBytes(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function gunzipBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw new BundleError('Этот браузер не поддерживает DecompressionStream (gzip). Обновите браузер.');
+  let reader;
+  try {
+    reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > BUNDLE_MAX) { reader.cancel(); throw new BundleError('Пакет слишком велик после распаковки — файл повреждён или вредоносен.'); }
+      chunks.push(value);
+    }
+    return concatBytes(...chunks);
+  } catch (e) {
+    if (e instanceof BundleError) throw e;
+    throw new BundleError('Не удалось распаковать gzip-данные пакета.');
+  }
+}
+async function bundleSeal(body, flag, pass) {
+  ensureCrypto();
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+  const iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+  const header = concatBytes(new Uint8Array(BUNDLE_MAGIC), new Uint8Array([flag]), salt, iv);
+  const key = await deriveKeyIter(pass, salt, BUNDLE_ITER);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: header }, key, body));
+  return BUNDLE_PREFIX + bytesToB64(concatBytes(header, ct));
+}
+function bundleValidate(obj) {
+  if (!obj || obj.v !== 1 || !Array.isArray(obj.passwords) || obj.passwords.length > MAX_KEYS || obj.passwords.some(x => typeof x !== 'string')
+    || (obj.pqSec != null && typeof obj.pqSec !== 'string') || (obj.zkpSecret != null && typeof obj.zkpSecret !== 'string')) {
+    throw new BundleError('Неверная структура пакета: файл повреждён или создан другой версией.');
+  }
+  return { v: 1, passwords: obj.passwords.slice(), pqSec: obj.pqSec || '', zkpSecret: obj.zkpSecret || '' };
+}
+async function bundleOpen(str, pass) {
+  ensureCrypto();
+  const t = (str || '').trim().replace(/\s+/g, '');
+  if (!t.startsWith(BUNDLE_PREFIX)) throw new BundleError('Строка должна начинаться с «XTV-BUNDLE:».');
+  const b = t.slice(BUNDLE_PREFIX.length);
+  if (!b || b.length > 400000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b)) throw new BundleError('Пакет содержит недопустимые символы или скопирован не полностью.');
+  let raw;
+  try { raw = b64ToBytes(b); } catch (e) { throw new BundleError('Не удалось декодировать Base64 пакета.'); }
+  if (raw.length < BUNDLE_HDR + TAG_LEN) throw new BundleError('Пакет слишком короткий или повреждён.');
+  for (let i = 0; i < 4; i++) if (raw[i] !== BUNDLE_MAGIC[i]) throw new BundleError('Неверная сигнатура: это не XTV-BUNDLE.');
+  const flag = raw[4];
+  if (flag !== 0 && flag !== 1) throw new BundleError('Неизвестный режим сжатия пакета.');
+  const header = raw.slice(0, BUNDLE_HDR);
+  const salt = raw.slice(5, 5 + SALT_LEN), iv = raw.slice(5 + SALT_LEN, BUNDLE_HDR);
+  const key = await deriveKeyIter(pass, salt, BUNDLE_ITER);
+  let body;
+  try { body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: header }, key, raw.slice(BUNDLE_HDR))); }
+  catch (e) { throw new BundleAuthError(); }
+  const json = flag === 1 ? await gunzipBytes(body) : body;
+  if (json.length > BUNDLE_MAX) throw new BundleError('Пакет слишком велик.');
+  let obj;
+  try { obj = JSON.parse(dec.decode(json)); } catch (e) { throw new BundleError('Внутренние данные пакета повреждены.'); }
+  return bundleValidate(obj);
+}
+async function bundleBuild(obj, pass) {
+  const json = enc.encode(JSON.stringify(obj));
+  let body = json, flag = 0;
+  if (typeof CompressionStream !== 'undefined') { body = await gzipBytes(json); flag = 1; }
+  const str = await bundleSeal(body, flag, pass);
+  // контроль: распаковываем собранный пакет и сверяем с исходными данными
+  const back = await bundleOpen(str, pass);
+  const want = bundleValidate(obj);
+  if (JSON.stringify(back) !== JSON.stringify(want)) throw new BundleError('Контроль целостности пакета не пройден.');
+  return { str, jsonLen: json.length, bodyLen: body.length, flag };
+}
+
+class BundleError extends Error {}
+class BundleAuthError extends Error {}
+class ZkpError extends Error {}
+class FormatError extends Error {}
+class AuthError extends Error { constructor(n) { super('auth'); this.n = n; } }
+class PQKeyError extends Error {}
+class PQLoadError extends Error {}
+class PQAuthError extends Error {}
+
+/* =====================  ЭНТРОПИЯ КЛЮЧА  ===================== */
+function entropyBits(s) {
+  if (!s) return 0;
+  let pool = 0;
+  if (/[0-9]/.test(s)) pool += 10;
+  if (/[a-z]/.test(s)) pool += 26;
+  if (/[A-Z]/.test(s)) pool += 26;
+  if (/[а-яё]/.test(s)) pool += 33;
+  if (/[А-ЯЁ]/.test(s)) pool += 33;
+  if (/[ !"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/.test(s)) pool += 33;
+  if (/[^\u0000-\u007f\u0400-\u04ff]/.test(s)) pool += 100;
+  if (!pool) pool = 10;
+  // штраф за повторяющиеся символы
+  const uniq = new Set(s).size;
+  const eff = Math.min(s.length, uniq * 2 + 1);
+  return eff * Math.log2(pool);
+}
+function strengthInfo(bits, len) {
+  if (!len) return { lv: 0, label: 'Введите ключ', pct: 0 };
+  const pct = Math.min(100, Math.round(bits / 100 * 100));
+  if (bits < 28) return { lv: 1, label: 'Очень слабый', pct };
+  if (bits < 40) return { lv: 2, label: 'Слабый (типично для PIN)', pct };
+  if (bits < 60) return { lv: 3, label: 'Средний', pct };
+  if (bits < 80) return { lv: 4, label: 'Надёжный', pct };
+  return { lv: 5, label: 'Отличный', pct };
+}
+
+/* =====================  ПОЛЯ КЛЮЧЕЙ (1–8)  ===================== */
+const NUM_WORDS = ['', 'одним', 'двумя', 'тремя', 'четырьмя', 'пятью', 'шестью', 'семью', 'восемью'];
+const keysPhrase = n => `${NUM_WORDS[n]} ${n === 1 ? 'ключом' : 'ключами'}`;
+const ruKeys = n => n === 1 ? '1 ключ' : (n < 5 ? n + ' ключа' : n + ' ключей');
+let keyUid = 0;
+
+function makeKeyList(boxSel, opts) {
+  const box = $(boxSel);
+  const list = {
+    get count() { return box.children.length; },
+    inputs() { return $$('input', box); },
+    values() { return list.inputs().map(i => i.value); },
+    add(value = '') {
+      if (box.children.length >= MAX_KEYS) { toast(`Максимум ${MAX_KEYS} ключей`, 'warn'); return null; }
+      const uid = ++keyUid;
+      const d = document.createElement('div');
+      d.className = 'key';
+      d.innerHTML = `
+        <label for="${opts.prefix}${uid}"><span class="num"></span><span class="ltxt"></span></label>
+        <div class="row">
+          <input type="password" id="${opts.prefix}${uid}" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="eye" title="Показать / скрыть" aria-label="Показать или скрыть ключ">👁️</button>
+          <button type="button" class="rmkey" title="Удалить этот ключ" aria-label="Удалить этот ключ">🗑️</button>
+        </div>
+        ${opts.withMeter ? `<div class="meter lv0"><div class="bar"><div class="fill"></div></div><div class="lbl"><span class="mlabel">Введите ключ</span><span class="mbits"></span></div></div>` : ''}`;
+      box.appendChild(d);
+      const input = $('input', d);
+      $('.eye', d).addEventListener('click', e => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        e.currentTarget.textContent = show ? '🙈' : '👁️';
+      });
+      $('.rmkey', d).addEventListener('click', () => {
+        if (box.children.length <= MIN_KEYS) { toast('Нужен минимум 1 ключ', 'warn'); return; }
+        d.remove();
+        list.renumber();
+      });
+      if (opts.withMeter) {
+        const meter = $('.meter', d);
+        input._update = () => {
+          const v = input.value;
+          const bits = entropyBits(v);
+          const info = strengthInfo(bits, v.length);
+          meter.className = 'meter lv' + info.lv;
+          $('.fill', meter).style.width = info.pct + '%';
+          $('.mlabel', meter).textContent = info.label;
+          $('.mbits', meter).textContent = v ? `~${Math.round(bits)} бит · ${v.length} симв.` : '';
+        };
+        input.addEventListener('input', input._update);
+      }
+      if (value) { input.value = value; input._update && input._update(); }
+      list.renumber();
+      return input;
+    },
+    renumber() {
+      const n = box.children.length;
+      [...box.children].forEach((d, i) => {
+        $('.num', d).textContent = i + 1;
+        $('.ltxt', d).textContent = `Пароль / PIN #${i + 1}`;
+        $('input', d).placeholder = `Ключ #${i + 1}`;
+        $('.rmkey', d).disabled = n <= MIN_KEYS;
+      });
+      opts.onChange && opts.onChange(n);
+    },
+    setCount(n) {
+      n = Math.max(MIN_KEYS, Math.min(MAX_KEYS, n));
+      while (box.children.length < n) list.add();
+      while (box.children.length > n) box.lastElementChild.remove();
+      list.renumber();
+    },
+    setValues(arr) {
+      list.setCount(arr.length);
+      list.inputs().forEach((el, i) => { el.value = arr[i]; el._update && el._update(); });
+    },
+    reset(n) {
+      box.innerHTML = '';
+      for (let i = 0; i < n; i++) list.add();
+    }
+  };
+  return list;
+}
+
+function genLabel(n) { return `🎲 Сгенерировать ${n} случайных ${n === 1 ? 'ключ' : (n < 5 ? 'ключа' : 'ключей')}`.replace('1 случайных ключ', '1 случайный ключ'); }
+
+let encCount = 3;
+function copyAllLabel(n) { return n === 1 ? '📋 Скопировать ключ' : `📋 Скопировать все ${n} ${n < 5 ? 'ключа' : 'ключей'}`; }
+function refreshEncBtn() {
+  const pq = $('#pqToggle') && $('#pqToggle').checked;
+  const zk = $('#zkpToggle') && $('#zkpToggle').checked;
+  $('#btnEncrypt').textContent = `🛡️ Зашифровать ${keysPhrase(encCount)}` + (pq ? ' + ⚛️ ML-KEM-768' : '') + (zk ? ' + 🕵️ ZKP' : '');
+}
+const encList = makeKeyList('#encKeys', {
+  prefix: 'ek', withMeter: true,
+  onChange(n) {
+    encCount = n; refreshEncBtn();
+    $('#btnGen').textContent = genLabel(n);
+    $('#encKeyCount').textContent = `${n} из ${MAX_KEYS}`;
+    $('#btnAddEnc').disabled = n >= MAX_KEYS;
+  }
+});
+const decList = makeKeyList('#decKeys', {
+  prefix: 'dk', withMeter: false,
+  onChange(n) {
+    $('#decKeyCount').textContent = `${n} из ${MAX_KEYS}`;
+    $('#btnAddDec').disabled = n >= MAX_KEYS;
+  }
+});
+encList.reset(3);
+decList.reset(3);
+$('#btnAddEnc').addEventListener('click', () => { const i = encList.add(); if (i) i.focus(); });
+$('#btnAddDec').addEventListener('click', () => { const i = decList.add(); if (i) i.focus(); });
+
+function validateKeys(keys) {
+  if (keys.length < MIN_KEYS) { toast('Нужен минимум 1 ключ', 'err'); return false; }
+  if (keys.some(k => k.length === 0)) { toast('Заполните все ключи или удалите лишние строки', 'err'); return false; }
+  if (new Set(keys).size < keys.length) toast('Внимание: часть ключей совпадает — это снижает защиту', 'warn', 4200);
+  return true;
+}
+
+/* =====================  ВКЛАДКИ  ===================== */
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  $$('.tab').forEach(x => x.classList.toggle('active', x === t));
+  $('#panel-enc').classList.toggle('active', t.dataset.tab === 'enc');
+  $('#panel-dec').classList.toggle('active', t.dataset.tab === 'dec');
+}));
+
+/* =====================  ТИП ДАННЫХ  ===================== */
+let dataType = 'text';
+$$('#typeSeg button').forEach(b => b.addEventListener('click', () => {
+  dataType = b.dataset.type;
+  $$('#typeSeg button').forEach(x => x.classList.toggle('active', x === b));
+  $('#encTextBox').style.display = dataType === 'text' ? '' : 'none';
+  $('#encFileBox').style.display = dataType === 'file' ? '' : 'none';
+}));
+$('#encText').addEventListener('input', e => {
+  const n = e.target.value.length;
+  $('#encTextStat').textContent = `${n} символов · ${fmtSize(enc.encode(e.target.value).length)}`;
+});
+
+/* =====================  ФАЙЛ / КАРТИНКА  ===================== */
+let selectedFile = null;      // исходный File
+let previewURL = null;
+const drop = $('#drop'), fileInput = $('#fileInput');
+
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) setFile(f); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+$('#btnRemoveFile').addEventListener('click', clearFile);
+
+function clearFile() {
+  selectedFile = null;
+  if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = null; }
+  fileInput.value = '';
+  $('#preview').style.display = 'none';
+  $('#previewImg').removeAttribute('src');
+  $('#previewImg').style.display = '';
+}
+function setFile(f) {
+  if (f.size > MAX_FILE) { toast('Файл слишком большой (максимум 25 МБ)', 'err'); return; }
+  clearFile();
+  selectedFile = f;
+  const isImg = f.type.startsWith('image/');
+  const img = $('#previewImg');
+  if (isImg) {
+    previewURL = URL.createObjectURL(f);
+    img.src = previewURL;
+    img.style.display = '';
+  } else {
+    img.style.display = 'none';
+  }
+  $('#previewMeta').textContent = `${isImg ? '🖼️' : '📄'} ${f.name} · ${f.type || 'unknown'} · ${fmtSize(f.size)}`;
+  $('#preview').style.display = 'block';
+}
+
+async function loadBitmap(file) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(file); } catch (e) { /* fallback */ }
+  }
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { res({ width: im.naturalWidth, height: im.naturalHeight, _img: im, _url: url }); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Не удалось прочитать изображение')); };
+    im.src = url;
+  });
+}
+async function prepareFile(file) {
+  const compressable = file.type.startsWith('image/') && !/gif|svg/.test(file.type);
+  if (compressable && $('#chkCompress').checked) {
+    const bmp = await loadBitmap(file);
+    const MAXD = 2048;
+    const big = Math.max(bmp.width, bmp.height) > MAXD;
+    if (big || file.size > 1.5 * 1024 * 1024) {
+      const scale = big ? MAXD / Math.max(bmp.width, bmp.height) : 1;
+      const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(bmp._img || bmp, 0, 0, w, h);
+      if (bmp._url) URL.revokeObjectURL(bmp._url);
+      if (bmp.close) bmp.close();
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+      if (blob && blob.size < file.size) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        return { bytes, mime: 'image/jpeg', name: file.name.replace(/\.[^.]+$/, '') + '.jpg', compressed: true, orig: file.size };
+      }
+    } else {
+      if (bmp._url) URL.revokeObjectURL(bmp._url);
+      if (bmp.close) bmp.close();
+    }
+  }
+  return { bytes: new Uint8Array(await file.arrayBuffer()), mime: file.type || 'application/octet-stream', name: file.name, compressed: false, orig: file.size };
+}
+
+/* =====================  ГЕНЕРАТОР КЛЮЧЕЙ  ===================== */
+const GEN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789#$%&*+-=?@';
+function randomKey(len = 20) {
+  const max = Math.floor(256 / GEN_ALPHABET.length) * GEN_ALPHABET.length;
+  let out = '';
+  while (out.length < len) {
+    const buf = crypto.getRandomValues(new Uint8Array(len * 2));
+    for (const b of buf) {
+      if (b < max && out.length < len) out += GEN_ALPHABET[b % GEN_ALPHABET.length];
+    }
+  }
+  return out;
+}
+let generated = [];
+$('#btnGen').addEventListener('click', () => {
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  generated = Array.from({ length: encList.count }, () => randomKey());
+  encList.setValues(generated);
+  const rows = $('#keycardRows');
+  rows.innerHTML = '';
+  generated.forEach((k, i) => {
+    const r = document.createElement('div');
+    r.className = 'kr';
+    r.innerHTML = `<span class="n">#${i + 1}</span><code></code><button type="button" class="btn small">📋 Копировать</button>`;
+    $('code', r).textContent = k;
+    $('button', r).addEventListener('click', () => copyText(k, `Ключ #${i + 1} скопирован`));
+    rows.appendChild(r);
+  });
+  $('#btnCopyAllKeys').textContent = copyAllLabel(generated.length);
+  $('#keycard').style.display = 'block';
+  toast(`Сгенерировано ключей: ${generated.length} — подставлены в поля`, 'ok');
+});
+$('#btnCopyAllKeys').addEventListener('click', () => {
+  copyText(generated.map((k, i) => `Ключ #${i + 1}: ${k}`).join('\n'), 'Все ключи скопированы');
+});
+
+/* =====================  БУФЕР ОБМЕНА / СКАЧИВАНИЕ  ===================== */
+async function copyText(text, okMsg = 'Скопировано') {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('📋 ' + okMsg, 'ok');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    toast(ok ? '📋 ' + okMsg : 'Не удалось скопировать — выделите текст вручную', ok ? 'ok' : 'err');
+  }
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+/* =====================  ПОСТКВАНТОВЫЕ КЛЮЧИ (UI)  ===================== */
+let pqPair = null; // { pub, sec } — строки с префиксами
+async function getKEM() {
+  const kem = await loadPQ();
+  const b = $('#badgeText');
+  if (b && !b.dataset.pq) {
+    b.dataset.pq = '1';
+    b.textContent = 'LOCAL CRYPTO · PQ-LIB ✓';
+    $('#badge').title = 'Библиотека ML-KEM-768 загружена с esm.sh (только код). Ваши данные не покидают браузер.';
+  }
+  return kem;
+}
+function pqErrMsg(e) { return (e && e.message) ? e.message : String(e); }
+
+async function makePQPair() {
+  ensureCrypto();
+  const kem = await getKEM();
+  const kp = kem.keygen();
+  if (!kp || kp.publicKey.length !== PQ_PUB_LEN || kp.secretKey.length !== PQ_SEC_LEN) {
+    throw new Error('Библиотека вернула ключи неожиданного размера (ожидается 1184 и 2400 байт).');
+  }
+  const pub = PQ_PUB_PREFIX + bytesToB64(kp.publicKey);
+  const sec = PQ_SEC_PREFIX + bytesToB64(kp.secretKey);
+  // самопроверка кодирования Base64 для длинных ключей
+  if (b64ToBytes(pub.slice(PQ_PUB_PREFIX.length)).length !== PQ_PUB_LEN || b64ToBytes(sec.slice(PQ_SEC_PREFIX.length)).length !== PQ_SEC_LEN) {
+    throw new Error('Ошибка кодирования Base64 ключей.');
+  }
+  pqPair = { pub, sec };
+  renderPQ();
+  return pqPair;
+}
+function renderPQ() {
+  const has = !!pqPair;
+  $('#pqKeysOut').style.display = has ? 'block' : 'none';
+  $('#btnPQUseDec').style.display = has ? '' : 'none';
+  if (!has) return;
+  $('#pqPubOut').value = pqPair.pub;
+  $('#pqSecOut').value = pqPair.sec;
+  $('#pqPubStat').textContent = `Публичный ключ: ${PQ_PUB_LEN} Б · ${pqPair.pub.length} символов`;
+  $('#pqSecStat').textContent = `Секретный ключ: ${PQ_SEC_LEN} Б · ${pqPair.sec.length} символов`;
+}
+function downloadPQKeys() {
+  if (!pqPair) return;
+  const txt = ['XCORTEX TriVault — пара ключей ML-KEM-768', 'Создана: ' + new Date().toLocaleString('ru-RU'), '',
+    'ПУБЛИЧНЫЙ КЛЮЧ (можно передавать отправителю):', pqPair.pub, '',
+    'СЕКРЕТНЫЙ КЛЮЧ (хранить только у себя!):', pqPair.sec, ''].join('\n');
+  downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-pq-keys-${stamp()}.txt`);
+  toast('💾 Ключи сохранены', 'ok');
+}
+async function runPQGen(btn, after) {
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ Загрузка ML-KEM-768…';
+  try { await makePQPair(); if (after) after(); toast('⚛️ Пара ключей ML-KEM-768 создана', 'ok'); }
+  catch (e) { console.error(e); toast(pqErrMsg(e), 'err', 6000); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+function openPQModal() { $('#pqModal').classList.add('show'); renderPQ(); }
+function closePQModal() { $('#pqModal').classList.remove('show'); }
+$('#btnQuantum').addEventListener('click', openPQModal);
+$('#btnPQOpenFromEnc').addEventListener('click', openPQModal);
+$('#btnPQClose').addEventListener('click', closePQModal);
+$('#pqModal').addEventListener('click', e => { if (e.target.id === 'pqModal') closePQModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePQModal(); closeZkpModal(); closeBundleModal(); } });
+$('#btnPQGen').addEventListener('click', e => runPQGen(e.currentTarget));
+$('#btnPQCopyPub').addEventListener('click', () => pqPair && copyText(pqPair.pub, 'Публичный ключ скопирован'));
+$('#btnPQCopySec').addEventListener('click', () => pqPair && copyText(pqPair.sec, 'Секретный ключ скопирован'));
+$('#btnPQDownload').addEventListener('click', downloadPQKeys);
+
+$('#pqToggle').addEventListener('change', e => {
+  $('#pqCollapse').classList.toggle('open', e.target.checked);
+  refreshEncBtn();
+});
+$('#btnPQTest').addEventListener('click', e => runPQGen(e.currentTarget, () => {
+  $('#pqPubIn').value = pqPair.pub;
+  $('#pqTestSec').value = pqPair.sec;
+  $('#pqTestCard').style.display = 'block';
+}));
+$('#btnPQTestCopy').addEventListener('click', () => pqPair && copyText(pqPair.sec, 'Секретный ключ скопирован'));
+$('#btnPQTestDl').addEventListener('click', downloadPQKeys);
+$('#btnPQUseDec').addEventListener('click', () => {
+  if (!pqPair) return;
+  $('#pqSecIn').value = pqPair.sec;
+  toast('Секретный ключ подставлен', 'ok');
+});
+
+/* =====================  ШИФРОВАНИЕ (UI)  ===================== */
+function setStages(boxId, idx, state) {
+  const st = $$('.stage', $(boxId))[idx];
+  if (!st) return;
+  st.classList.remove('active', 'done', 'fail');
+  if (state) st.classList.add(state);
+}
+function resetStages(boxId, n, mode, pq, zkp) {
+  const box = $(boxId);
+  box.innerHTML = '';
+  box.classList.add('show');
+  const add = (ico, label) => {
+    const d = document.createElement('div');
+    d.className = 'stage';
+    d.innerHTML = `<span class="s-ico">${ico}</span><span></span>`;
+    d.lastChild.textContent = label;
+    box.appendChild(d);
+  };
+  if (mode === 'dec' && zkp) add('🕵️', 'Проверка ZKP…');
+  if (mode === 'dec' && pq) add('⚛️', 'ML-KEM-768 → снятие…');
+  for (let i = 0; i < n; i++) {
+    const layer = mode === 'enc' ? i + 1 : n - i;
+    add(mode === 'enc' ? '🔐' : '🔓', mode === 'enc' ? `Слой ${layer} AES-256…` : `Слой ${layer} → снятие…`);
+  }
+  if (mode === 'enc' && pq) add('⚛️', 'Слой ML-KEM-768…');
+  if (mode === 'enc' && zkp) add('🕵️', 'ZKP-подпись…');
+}
+
+let encBusy = false;
+$('#btnEncrypt').addEventListener('click', async () => {
+  if (encBusy) return;
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+
+  const keys = encList.values();
+  const usePQ = $('#pqToggle').checked;
+  const useZKP = $('#zkpToggle').checked;
+  let payload;
+  let info = '';
+  if (dataType === 'text') {
+    const t = $('#encText').value;
+    if (!t.trim()) { toast('Введите текст для шифрования', 'err'); return; }
+    payload = { v: 1, type: 'text', name: 'note.txt', mime: 'text/plain', text: t };
+  } else {
+    if (!selectedFile) { toast('Выберите изображение или файл', 'err'); return; }
+  }
+  if (!validateKeys(keys)) return;
+  let pubBytes = null;
+  if (usePQ) {
+    try { pubBytes = parsePQKey($('#pqPubIn').value, 'PUB'); }
+    catch (e) { toast(pqErrMsg(e), 'err', 5500); return; }
+  }
+
+  let zkpMasterVal = '';
+  if (useZKP) {
+    zkpMasterVal = $('#zkpMaster').value;
+    if (!zkpMasterVal) { toast('Введите секретный мастер-ключ автора для ZKP', 'err'); $('#zkpMaster').focus(); return; }
+    if (entropyBits(zkpMasterVal) < 50) toast('Мастер-ключ слабый: его можно подобрать по публичному ZKP-ID', 'warn', 5000);
+  }
+
+  encBusy = true;
+  const btn = $('#btnEncrypt');
+  btn.disabled = true;
+  $('#encResult').classList.remove('show');
+  resetStego();
+
+  try {
+    let kem = null;
+    if (usePQ) {
+      toast('⚛️ Подготовка ML-KEM-768…', 'ok', 1800);
+      kem = await getKEM();
+    }
+    resetStages('#encStages', keys.length, 'enc', usePQ, useZKP);
+    if (dataType === 'file') {
+      const prep = await prepareFile(selectedFile);
+      const isImg = prep.mime.startsWith('image/');
+      payload = { v: 1, type: isImg ? 'image' : 'file', name: prep.name, mime: prep.mime, data: bytesToB64(prep.bytes) };
+      if (prep.compressed) info = ` · изображение сжато: ${fmtSize(prep.orig)} → ${fmtSize(prep.bytes.length)}`;
+    }
+    const payloadBytes = enc.encode(JSON.stringify(payload));
+    let raw = await cascadeEncryptRaw(payloadBytes, keys, (i, s) => setStages('#encStages', i, s));
+    if (usePQ) {
+      setStages('#encStages', keys.length, 'active');
+      raw = await pqWrap(raw, pubBytes, kem);
+      await sleep(320);
+      setStages('#encStages', keys.length, 'done');
+    }
+    if (useZKP) {
+      const zi = keys.length + (usePQ ? 1 : 0);
+      setStages('#encStages', zi, 'active');
+      const idn = await zkpIdentity(zkpMasterVal);
+      raw = await zkpWrap(raw, idn);
+      await sleep(250);
+      setStages('#encStages', zi, 'done');
+    }
+    const block = wrapBlock(raw);
+    $('#encOut').value = block;
+    $('#encOutStat').textContent = `Размер блока: ${fmtSize(block.length)} · слоёв AES-256-GCM: ${keys.length}` +
+      (usePQ ? ' · ⚛️ ML-KEM-768 (XTV3)' : ' (XTV2)') + (useZKP ? ' · 🕵️ ZKP-подпись (XTV4)' : '') + ` · PBKDF2-SHA512 ×${PBKDF2_ITER.toLocaleString('ru-RU')}${info}`;
+    $('#encResult').classList.add('show');
+    $('#encResult').classList.add('ok');
+    toast(`🛡️ Данные зашифрованы (слоёв: ${keys.length}${usePQ ? ' + ML-KEM' : ''})`, 'ok');
+    setTimeout(() => $('#encResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (e) {
+    console.error(e);
+    toast((e instanceof PQLoadError || e instanceof PQKeyError ? '' : 'Ошибка шифрования: ') + pqErrMsg(e), 'err', 6000);
+  } finally {
+    encBusy = false;
+    btn.disabled = false;
+  }
+});
+$('#btnCopyBlock').addEventListener('click', () => copyText($('#encOut').value, 'Крипто-блок скопирован'));
+$('#btnDownloadBlock').addEventListener('click', () => {
+  const v = $('#encOut').value;
+  if (!v) return;
+  downloadBlob(new Blob([v + '\n'], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-${stamp()}.txt`);
+  toast('💾 Файл сохранён', 'ok');
+});
+
+/* =====================  РАСШИФРОВКА (UI)  ===================== */
+function syncDecCount() {
+  if (/^\s*XTV-BUNDLE:/.test($('#decIn').value)) {
+    $('#bundleIn').value = $('#decIn').value.trim();
+    $('#decIn').value = '';
+    toast('🧳 Это XTV-BUNDLE, а не крипто-блок — перенесён в панель быстрой разблокировки', 'ok', 5000);
+  }
+  const pk = peekBlock($('#decIn').value);
+  const info = $('#decInfo');
+  $('#pqDecBox').classList.toggle('show', !!(pk && pk.pq));
+  runZkpCheck(pk && pk.zkp ? $('#decIn').value : null);
+  if (pk) {
+    info.textContent = `🔐 Блок защищён ${keysPhrase(pk.n)}${pk.pq ? ' и постквантовым слоем ML-KEM-768' : ''}${pk.zkp ? ' (подписан ZKP-доказательством)' : ''} — введите ключи в том же порядке (#1 … #${pk.n}).`;
+    if (decList.count !== pk.n) decList.setCount(pk.n);
+  } else {
+    info.textContent = '';
+  }
+}
+$('#decIn').addEventListener('input', syncDecCount);
+$('#btnLoadTxt').addEventListener('click', () => $('#txtInput').click());
+$('#txtInput').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) await handleCryptoFile(f);
+});
+(function dragDrop() {
+  const dz = $('#decDrop');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleCryptoFile(f);
+  });
+})();
+$('#btnPaste').addEventListener('click', async () => {
+  try { $('#decIn').value = await navigator.clipboard.readText(); syncDecCount(); toast('Вставлено из буфера', 'ok'); }
+  catch (e) { toast('Браузер не разрешил чтение буфера — вставьте вручную (Ctrl+V)', 'warn', 4000); }
+});
+
+let decURL = null;
+function clearDecResult() {
+  if (decURL) { URL.revokeObjectURL(decURL); decURL = null; }
+  const r = $('#decResult');
+  r.className = 'result';
+  r.innerHTML = '';
+}
+function showDecError(r, title, text, code) {
+  r.className = 'result show err';
+  r.innerHTML = `<h3></h3><div class="errtext"><span></span>${code ? '<code></code>' : ''}</div>`;
+  $('h3', r).textContent = title;
+  $('.errtext span', r).textContent = text;
+  if (code) $('code', r).textContent = code;
+}
+
+let decBusy = false;
+$('#btnDecrypt').addEventListener('click', async () => {
+  if (decBusy) return;
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  const text = $('#decIn').value.trim();
+  if (!text) { toast('Вставьте крипто-блок или загрузите .txt файл', 'err'); return; }
+  const keys = decList.values();
+  if (keys.some(k => k.length === 0)) { toast('Заполните все ключи или удалите лишние строки', 'err'); return; }
+  const pk = peekBlock(text);
+  if (pk && pk.n !== keys.length) {
+    toast(`Блок защищён ключами: ${pk.n}, а введено: ${keys.length}`, 'err', 5000);
+    return;
+  }
+  const hasPQ = !!(pk && pk.pq);
+  const hasZKP = !!(pk && pk.zkp);
+  let secBytes = null;
+  if (hasPQ) {
+    try { secBytes = parsePQKey($('#pqSecIn').value, 'SEC'); }
+    catch (e) { toast(pqErrMsg(e), 'err', 5500); $('#pqSecIn').focus(); return; }
+  }
+
+  decBusy = true;
+  const btn = $('#btnDecrypt');
+  btn.disabled = true;
+  clearDecResult();
+  const r = $('#decResult');
+
+  try {
+    let kem = null;
+    if (hasPQ) { toast('⚛️ Подготовка ML-KEM-768…', 'ok', 1800); kem = await getKEM(); }
+    resetStages('#decStages', keys.length, 'dec', hasPQ, hasZKP);
+    let raw = extractRaw(text);
+    let offset = 0;
+    let zk = null;
+    if (raw[3] === 0x34) {
+      setStages('#decStages', 0, 'active');
+      zk = await zkpVerifyRaw(raw);
+      raw = raw.slice(ZKP_HDR);
+      await sleep(250);
+      setStages('#decStages', 0, zk.ok ? 'done' : 'fail');
+      offset = 1;
+    }
+    if (raw[3] === 0x33) {
+      if (!kem || !secBytes) throw new PQKeyError('Для этого блока нужен секретный ключ XTV-PQ-SEC.');
+      setStages('#decStages', offset, 'active');
+      try { raw = await pqUnwrap(raw, secBytes, kem); }
+      catch (e) { setStages('#decStages', offset, 'fail'); throw e; }
+      await sleep(320);
+      setStages('#decStages', offset, 'done');
+      offset += 1;
+    }
+    const bytes = await cascadeDecryptRaw(raw, keys, (i, s) => setStages('#decStages', i + offset, s));
+    let payload;
+    try { payload = JSON.parse(dec.decode(bytes)); }
+    catch (e) { throw new FormatError('Данные расшифрованы, но внутренний пакет повреждён.'); }
+
+    r.className = 'result show ok';
+    if (payload.type === 'text') {
+      r.innerHTML = `<h3>✅ Все слои сняты — текст восстановлен</h3>
+        <textarea id="decOutText" readonly spellcheck="false" style="min-height:160px"></textarea>
+        <div class="acts"><button class="btn primary" id="btnCopyText" type="button">📋 Скопировать текст</button></div>`;
+      $('#decOutText').value = payload.text;
+      $('#btnCopyText').addEventListener('click', () => copyText(payload.text, 'Текст скопирован'));
+    } else {
+      const fileBytes = b64ToBytes(payload.data);
+      const blob = new Blob([fileBytes], { type: payload.mime || 'application/octet-stream' });
+      decURL = URL.createObjectURL(blob);
+      const isImg = payload.type === 'image' && /^image\//.test(payload.mime || '');
+      r.innerHTML = `<h3>✅ Все слои сняты — ${isImg ? 'изображение восстановлено' : 'файл восстановлен'}</h3>
+        ${isImg ? '<img class="out" alt="Расшифрованное изображение">' : ''}
+        <div class="stat" id="decFileInfo"></div>
+        <div class="acts"><button class="btn primary" id="btnDlOut" type="button">⬇️ Скачать ${isImg ? 'изображение' : 'файл'}</button></div>`;
+      if (isImg) $('img.out', r).src = decURL;
+      $('#decFileInfo').textContent = `${payload.name || 'file'} · ${payload.mime || ''} · ${fmtSize(fileBytes.length)}`;
+      $('#btnDlOut').addEventListener('click', () => downloadBlob(blob, payload.name || 'trivault-file'));
+    }
+    if (zk) {
+      const z = document.createElement('div');
+      z.className = 'stat';
+      z.textContent = zk.ok ? `🕵️ ZKP-подпись автора верна · ZKP-ID: ${zk.id}` : '⚠️ ZKP-подпись автора НЕ прошла проверку — блок мог быть изменён или подделан.';
+      r.appendChild(z);
+    }
+    toast('🔓 Расшифровка выполнена', 'ok');
+    setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (e) {
+    if (e instanceof AuthError) {
+      const msg = e.n === 1 ? 'GCM Authentication Failed: неверный ключ'
+        : `GCM Authentication Failed: неверный один из ${e.n === 3 ? 'трёх' : e.n} ключей`;
+      showDecError(r, '❌ Ошибка проверки подлинности',
+        `${e.n === 1 ? 'Неверный ключ' : 'Неверный один из ключей'}, либо блок был изменён или повреждён. Проверьте порядок ключей и раскладку клавиатуры.`, msg);
+      toast(msg, 'err', 5000);
+    } else if (e instanceof PQAuthError) {
+      const msg = 'ML-KEM / GCM Authentication Failed: неверный секретный ключ XTV-PQ-SEC';
+      showDecError(r, '❌ Постквантовый слой не снят',
+        'Секретный ключ не подходит к этому блоку, либо блок был изменён или повреждён. Пароли ещё не проверялись.', msg);
+      toast(msg, 'err', 5500);
+    } else if (e instanceof PQKeyError) {
+      showDecError(r, '⚠️ Проблема с постквантовым ключом', e.message);
+      toast(e.message, 'err', 5500);
+    } else if (e instanceof PQLoadError) {
+      showDecError(r, '⚠️ Библиотека ML-KEM не загружена', e.message);
+      toast(e.message, 'err', 6000);
+    } else if (e instanceof FormatError) {
+      showDecError(r, '⚠️ Неверный формат блока', e.message);
+      toast(e.message, 'err', 5000);
+    } else {
+      console.error(e);
+      showDecError(r, '⚠️ Ошибка', e.message || String(e));
+      toast('Ошибка: ' + (e.message || e), 'err', 5000);
+    }
+  } finally {
+    decBusy = false;
+    btn.disabled = false;
+  }
+});
+
+/* =====================  СТЕГАНОГРАФИЯ PNG (LSB)  ===================== */
+/* Формат скрытых данных: "XSTG" | длина (4 байта, big-endian) | данные (бинарный контейнер XTV* или UTF-8 текст блока).
+   Биты пишутся в младшие 1 или 2 бита каналов R, G, B; alpha всегда 255; сохранение — PNG без потерь. */
+const STG_MAGIC = [0x58, 0x53, 0x54, 0x47];
+const STG_MAX_PIX = 16000000;
+class StegoError extends Error {}
+
+function stgBuildPayload(data) {
+  const out = new Uint8Array(8 + data.length);
+  out.set(STG_MAGIC, 0);
+  new DataView(out.buffer).setUint32(4, data.length, false);
+  out.set(data, 8);
+  return out;
+}
+
+function lsbEmbed(px, payload, depth) {
+  const total = payload.length * 8;
+  const mask = (0xFF << depth) & 0xFF;
+  let bitPos = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    if (bitPos < total) {
+      for (let c = 0; c < 3; c++) {
+        let v = 0;
+        for (let k = 0; k < depth; k++) {
+          const bit = bitPos < total ? (payload[bitPos >> 3] >> (7 - (bitPos & 7))) & 1 : 0;
+          v = (v << 1) | bit;
+          bitPos++;
+        }
+        px[i + c] = (px[i + c] & mask) | v;
+      }
+    }
+    px[i + 3] = 255; // исключаем искажение цвета из-за premultiplied alpha
+  }
+  if (bitPos < total) throw new StegoError('Внутренняя ошибка: данные не поместились в изображение.');
+}
+
+function makeBitReader(px, depth) {
+  const m = (1 << depth) - 1;
+  let i = 0, c = 0, k = 0;
+  let cur = px.length ? px[0] & m : 0;
+  function nextBit() {
+    if (i >= px.length) throw new StegoError('Достигнут конец изображения.');
+    const bit = (cur >> (depth - 1 - k)) & 1;
+    if (++k === depth) {
+      k = 0;
+      if (++c === 3) { c = 0; i += 4; }
+      cur = i < px.length ? px[i + c] & m : 0;
+    }
+    return bit;
+  }
+  return {
+    bytes(n) {
+      const out = new Uint8Array(n);
+      for (let j = 0; j < n; j++) {
+        let b = 0;
+        for (let t = 0; t < 8; t++) b = (b << 1) | nextBit();
+        out[j] = b;
+      }
+      return out;
+    }
+  };
+}
+
+function stgRead(imgData) {
+  const px = imgData.data, w = imgData.width, h = imgData.height;
+  for (const depth of [1, 2]) {
+    try {
+      const rd = makeBitReader(px, depth);
+      const head = rd.bytes(8);
+      if (head[0] !== STG_MAGIC[0] || head[1] !== STG_MAGIC[1] || head[2] !== STG_MAGIC[2] || head[3] !== STG_MAGIC[3]) continue;
+      const len = new DataView(head.buffer).getUint32(4, false);
+      if (len === 0 || (8 + len) * 8 > w * h * 3 * depth) continue;
+      return { data: rd.bytes(len), depth, w, h };
+    } catch (e) { if (!(e instanceof StegoError)) throw e; }
+  }
+  throw new StegoError('Скрытый крипто-блок (сигнатура XSTG) не найден. Возможные причины: картинку сжал мессенджер или галерея (пересылайте PNG как «Файл / Документ»), это не стего-PNG, либо браузер искажает пиксели (защита от отпечатков canvas).');
+}
+
+function stgPlan(w, h, bits) {
+  const cap = (W, H, d) => W * H * 3 * d;
+  if (w * h > STG_MAX_PIX) {
+    const f = Math.sqrt(STG_MAX_PIX / (w * h));
+    w = Math.max(1, Math.floor(w * f)); h = Math.max(1, Math.floor(h * f));
+  }
+  if (bits <= cap(w, h, 1)) return { depth: 1, w, h, scaled: false };
+  if (bits <= cap(w, h, 2)) return { depth: 2, w, h, scaled: false };
+  const k = Math.sqrt(bits / cap(w, h, 2)) * 1.01;
+  let W = Math.ceil(w * k), H = Math.ceil(h * k);
+  while (cap(W, H, 2) < bits) { W++; H = Math.max(H, Math.ceil(h * W / w)); }
+  if (W * H > STG_MAX_PIX) throw new StegoError('Крипто-блок слишком велик для картинки-контейнера (понадобилось бы более 16 млн пикселей). Зашифруйте меньший файл или передайте блок как .txt.');
+  return { depth: 2, w: W, h: H, scaled: true };
+}
+function stgAutoSize(bits) {
+  for (const depth of [1, 2]) {
+    const P = Math.ceil(bits / (3 * depth));
+    let w = Math.max(1280, Math.ceil(Math.sqrt(P * 16 / 9)));
+    let h = Math.ceil(w * 9 / 16);
+    while (w * h < P) { w += 16; h = Math.ceil(w * 9 / 16); }
+    if (w * h <= STG_MAX_PIX) return { depth, w, h };
+  }
+  throw new StegoError('Крипто-блок слишком велик для картинки-контейнера (более 16 млн пикселей). Зашифруйте меньший файл или передайте блок как .txt.');
+}
+
+function drawCosmic(ctx, w, h) {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#02040a'); g.addColorStop(.5, '#0a1630'); g.addColorStop(1, '#03101a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'lighter';
+  const neb = (x, y, r, rgb, a) => {
+    const rg = ctx.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
+    rg.addColorStop(0, `rgba(${rgb},${a})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+  };
+  neb(.18, .28, .55, '16,240,160', .38);
+  neb(.82, .35, .62, '43,140,255', .42);
+  neb(.5, .95, .5, '0,212,255', .26);
+  neb(.65, .1, .3, '120,90,255', .16);
+  ctx.globalCompositeOperation = 'source-over';
+  const n = Math.min(7000, Math.round(w * h / 3500)), sc = Math.max(1, w / 1280);
+  for (let i = 0; i < n; i++) {
+    const r = (Math.random() * 1.2 + .3) * sc;
+    ctx.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${225 + Math.random() * 30 | 0},255,${.25 + Math.random() * .7})`;
+    ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, r, 0, 6.2832); ctx.fill();
+  }
+}
+
+function newCanvas(w, h) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  return cv;
+}
+function canvasToPNG(cv) {
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new StegoError('Браузер не смог сохранить PNG (слишком большое изображение?).')), 'image/png'));
+}
+async function decodeImage(file, raw) {
+  const tries = raw
+    ? [{ colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, undefined]
+    : [undefined];
+  for (const opt of tries) {
+    if (!window.createImageBitmap) break;
+    try { return opt ? await createImageBitmap(file, opt) : await createImageBitmap(file); } catch (e) { /* следующий вариант */ }
+  }
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new StegoError('Не удалось прочитать изображение. Выберите PNG, JPEG или WebP.')); };
+    im.src = url;
+  });
+}
+function imgSize(im) { return { w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }; }
+async function readImageData(file) {
+  const im = await decodeImage(file, true);
+  const { w, h } = imgSize(im);
+  const cv = newCanvas(w, h);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(im, 0, 0);
+  if (im.close) im.close();
+  return ctx.getImageData(0, 0, w, h);
+}
+
+let stegoURL = null, stegoBlob = null, stegoBusy = false;
+function resetStego() {
+  if (stegoURL) { URL.revokeObjectURL(stegoURL); stegoURL = null; }
+  stegoBlob = null;
+  const o = $('#stegoOut');
+  o.classList.remove('show');
+  $('#stegoPreview').removeAttribute('src');
+  $('#stegoInfo').textContent = '';
+}
+
+async function hideInImage(coverFile) {
+  if (stegoBusy) return;
+  let raw;
+  try { raw = extractRaw($('#encOut').value); }
+  catch (e) { toast('Сначала зашифруйте данные', 'err'); return; }
+  stegoBusy = true;
+  const btns = [$('#btnStegoAuto'), $('#btnStegoPick')];
+  const labels = btns.map(b => b.textContent);
+  btns.forEach(b => b.disabled = true);
+  (coverFile ? btns[1] : btns[0]).textContent = '⏳ Записываю в пиксели…';
+  resetStego();
+  try {
+    await sleep(30);
+    const payload = stgBuildPayload(raw);
+    const bits = payload.length * 8;
+    let cv, depth, note = '';
+    if (!coverFile) {
+      const sz = stgAutoSize(bits);
+      depth = sz.depth;
+      cv = newCanvas(sz.w, sz.h);
+      drawCosmic(cv.getContext('2d', { willReadFrequently: true }), sz.w, sz.h);
+      note = 'сгенерирован космический контейнер';
+    } else {
+      const im = await decodeImage(coverFile, false);
+      const sz0 = imgSize(im);
+      const plan = stgPlan(sz0.w, sz0.h, bits);
+      depth = plan.depth;
+      cv = newCanvas(plan.w, plan.h);
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, plan.w, plan.h);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(im, 0, 0, plan.w, plan.h);
+      if (im.close) im.close();
+      note = (plan.w !== sz0.w || plan.h !== sz0.h)
+        ? `картинка ${plan.scaled ? 'увеличена' : 'уменьшена'} с ${sz0.w}×${sz0.h} до ${plan.w}×${plan.h}`
+        : 'ваша картинка использована без изменения размера';
+    }
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const id = ctx.getImageData(0, 0, cv.width, cv.height);
+    lsbEmbed(id.data, payload, depth);
+    ctx.putImageData(id, 0, 0);
+    const blob = await canvasToPNG(cv);
+
+    // Контроль: читаем готовый PNG обратно и сравниваем с исходными данными
+    const back = stgRead(await readImageData(blob));
+    let same = back.data.length === raw.length;
+    for (let i = 0; same && i < raw.length; i++) if (back.data[i] !== raw[i]) same = false;
+    if (!same) throw new StegoError('Контроль целостности не пройден: браузер исказил пиксели (возможно, включена защита от отпечатков canvas). Передайте блок как .txt.');
+
+    stegoBlob = blob;
+    stegoURL = URL.createObjectURL(blob);
+    $('#stegoPreview').src = stegoURL;
+    const used = Math.round(bits / (cv.width * cv.height * 3 * depth) * 100);
+    $('#stegoInfo').textContent = `PNG ${cv.width}×${cv.height} · ${fmtSize(blob.size)} · LSB: ${depth} бит/канал · занято ${used}% ёмкости · ${note} · контроль целостности пройден ✅`;
+    $('#stegoOut').classList.add('show');
+    toast('🖼️ Крипто-блок спрятан в PNG', 'ok');
+    setTimeout(() => $('#stegoOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (e) {
+    console.error(e);
+    toast(e instanceof StegoError || e instanceof FormatError ? e.message : 'Ошибка стеганографии: ' + (e.message || e), 'err', 7000);
+  } finally {
+    stegoBusy = false;
+    btns.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+  }
+}
+$('#btnStegoAuto').addEventListener('click', () => hideInImage(null));
+$('#btnStegoPick').addEventListener('click', () => $('#stegoFile').click());
+$('#stegoFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) hideInImage(f);
+});
+$('#btnStegoDl').addEventListener('click', () => {
+  if (!stegoBlob) return;
+  downloadBlob(stegoBlob, `xcortex-trivault-stego-${stamp()}.png`);
+  toast('⬇️ PNG сохранён — отправляйте его как «Файл / Документ»', 'ok', 4500);
+});
+
+/* Единая загрузка в расшифровке: .txt или стего-PNG */
+async function handleCryptoFile(f) {
+  if (f.size > 80 * 1024 * 1024) { toast('Файл слишком большой', 'err'); return; }
+  const h = new Uint8Array(await f.slice(0, 12).arrayBuffer());
+  const isPNG = h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4E && h[3] === 0x47;
+  const isJPG = h[0] === 0xFF && h[1] === 0xD8;
+  const isWEBP = h[0] === 0x52 && h[1] === 0x49 && h[2] === 0x46 && h[3] === 0x46 && h[8] === 0x57 && h[9] === 0x45;
+  if (isJPG || isWEBP) {
+    toast('Это JPEG/WebP: такое сжатие уничтожает скрытые биты. Нужен оригинальный PNG, присланный как «Файл».', 'err', 7000);
+    return;
+  }
+  if (!isPNG) {
+    const txt = await f.text();
+    if (/^\s*XTV-BUNDLE:/.test(txt)) {
+      $('#bundleIn').value = txt.trim();
+      toast('🧳 Это файл ключей XTV-BUNDLE — он вставлен в панель быстрой разблокировки', 'ok', 5000);
+      $('#bundleUnlockPass').focus();
+      return;
+    }
+    $('#decIn').value = txt;
+    syncDecCount();
+    toast('📂 Файл загружен: ' + f.name, 'ok');
+    return;
+  }
+  toast('⏳ Читаю скрытые биты из PNG…', 'ok', 1800);
+  try {
+    await sleep(30);
+    const res = stgRead(await readImageData(f));
+    const d = res.data;
+    let text;
+    if (d[0] === 0x58 && d[1] === 0x54 && d[2] === 0x56) text = wrapBlock(d);
+    else {
+      text = dec.decode(d);
+      if (!/-----BEGIN XCORTEX TRIVAULT/.test(text)) throw new StegoError('Скрытые данные найдены, но это не крипто-блок TriVault.');
+    }
+    $('#decIn').value = text;
+    syncDecCount();
+    clearDecResult();
+    toast(`🖼️ Крипто-блок извлечён из PNG (${fmtSize(d.length)}, LSB ${res.depth} бит)`, 'ok', 4500);
+  } catch (e) {
+    console.error(e);
+    toast(e instanceof StegoError ? e.message : 'Не удалось прочитать PNG: ' + (e.message || e), 'err', 7500);
+  }
+}
+
+/* =====================  ZKP (UI)  ===================== */
+function updateMeter(input, meter) {
+  const v = input.value;
+  const bits = entropyBits(v);
+  const info = strengthInfo(bits, v.length);
+  meter.className = 'meter lv' + info.lv;
+  $('.fill', meter).style.width = info.pct + '%';
+  $('.mlabel', meter).textContent = info.label;
+  $('.mbits', meter).textContent = v ? `~${Math.round(bits)} бит · ${v.length} симв.` : '';
+  return v ? bits : 100;
+}
+function wireEye(btn, input) {
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁️';
+  });
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* --- блок шифрования: мастер-ключ и ZKP-ID --- */
+wireEye($('#zkpMasterEye'), $('#zkpMaster'));
+let zkpIdTok = 0;
+async function refreshZkpId() {
+  const v = $('#zkpMaster').value;
+  const tok = ++zkpIdTok;
+  const out = $('#zkpIdOut');
+  if (!v) { out.textContent = '—'; return; }
+  out.textContent = '⏳ вычисляю…';
+  try {
+    const idn = await zkpIdentity(v);
+    if (tok === zkpIdTok) out.textContent = idn.id;
+  } catch (e) {
+    console.error(e);
+    if (tok === zkpIdTok) out.textContent = 'ошибка';
+    toast('Не удалось вычислить ZKP-ID: ' + pqErrMsg(e), 'err', 5000);
+  }
+}
+const refreshZkpIdLater = debounce(refreshZkpId, 600);
+$('#zkpMaster').addEventListener('input', () => {
+  const bits = updateMeter($('#zkpMaster'), $('#zkpMeter'));
+  $('#zkpWeak').style.display = $('#zkpMaster').value && bits < 50 ? 'block' : 'none';
+  $('#zkpIdOut').textContent = $('#zkpMaster').value ? '⏳ вычисляю…' : '—';
+  refreshZkpIdLater();
+});
+$('#zkpToggle').addEventListener('change', e => {
+  $('#zkpCollapse').classList.toggle('open', e.target.checked);
+  refreshEncBtn();
+  if (e.target.checked && $('#zkpMaster').value) refreshZkpId();
+});
+$('#btnZkpIdCopy').addEventListener('click', () => {
+  const t = $('#zkpIdOut').textContent;
+  if (/^[0-9A-F]{4}(-[0-9A-F]{4}){3}$/.test(t)) copyText(t, 'ZKP-ID скопирован');
+  else toast('Сначала введите мастер-ключ', 'warn');
+});
+
+/* --- вкладка расшифровки: мгновенная проверка при вставке блока --- */
+let zkpTok = 0, zkpLast = null;
+async function runZkpCheck(text) {
+  const card = $('#zkpDecCard');
+  const tok = ++zkpTok;
+  if (!text) { card.className = 'zkpcard'; zkpLast = null; return; }
+  let raw;
+  try { raw = extractRaw(text); } catch (e) { card.className = 'zkpcard'; zkpLast = null; return; }
+  card.className = 'zkpcard show wait';
+  $('#zkpDecMsg').textContent = '⏳ Проверяю ZKP-доказательство…';
+  $('#zkpDecDetail').textContent = '';
+  let res;
+  try { res = await zkpVerifyRaw(raw); }
+  catch (e) { res = { ok: false, id: '', hash: '', reason: e.message }; }
+  if (tok !== zkpTok) return;
+  zkpLast = res;
+  renderZkpCard();
+}
+function renderZkpCard() {
+  const res = zkpLast;
+  if (!res) return;
+  const card = $('#zkpDecCard'), msg = $('#zkpDecMsg');
+  const exp = normId($('#zkpExpectId').value);
+  if (res.ok) {
+    if (exp && exp !== normId(res.id)) {
+      card.className = 'zkpcard show warn';
+      msg.textContent = `⚠️ Подпись математически верна, но ZKP-ID автора (${res.id}) не совпадает с ожидаемым (${$('#zkpExpectId').value.trim()}). Это другой автор.`;
+    } else {
+      card.className = 'zkpcard show ok';
+      msg.textContent = `🕵️ ZKP-верификация пройдена ✓ — математически доказано, что отправитель владеет секретным ключом ZKP-ID: ${res.id}, при этом сам секрет не раскрыт` + (exp ? ' · ID совпадает с ожидаемым ✓' : '');
+    }
+  } else {
+    card.className = 'zkpcard show bad';
+    msg.textContent = '❌ ZKP-верификация не пройдена: блок был изменён после подписи или подпись подделана.' + (res.reason ? ' (' + res.reason + ')' : '');
+  }
+  $('#zkpDecDetail').textContent = res.hash ? `Хэш шифротекста (SHA-256): ${res.hash.slice(0, 32)}… · ECDSA P-256` : '';
+}
+$('#zkpExpectId').addEventListener('input', renderZkpCard);
+
+/* --- ZKP-лаборатория --- */
+function openZkpLab() {
+  $('#zkpModal').classList.add('show');
+  if (!$('#labChallenge').value) $('#labChallenge').value = 'XCORTEX-LAB-' + hex(crypto.getRandomValues(new Uint8Array(6))).toUpperCase();
+}
+function closeZkpModal() { $('#zkpModal').classList.remove('show'); }
+$('#btnZkpLab').addEventListener('click', openZkpLab);
+$('#btnZkpClose').addEventListener('click', closeZkpModal);
+$('#zkpModal').addEventListener('click', e => { if (e.target.id === 'zkpModal') closeZkpModal(); });
+wireEye($('#labSecretEye'), $('#labSecret'));
+$('#labSecret').addEventListener('input', () => {
+  const bits = updateMeter($('#labSecret'), $('#labMeter'));
+  $('#labWeak').style.display = $('#labSecret').value && bits < 50 ? 'block' : 'none';
+});
+let labLastProof = '';
+$('#btnLabProve').addEventListener('click', async e => {
+  const btn = e.currentTarget, old = btn.textContent;
+  const secret = $('#labSecret').value;
+  if (!secret) { toast('Введите секретное слово', 'err'); return; }
+  try { ensureCrypto(); } catch (er) { toast(er.message, 'err', 5000); return; }
+  btn.disabled = true; btn.textContent = '⏳ Строю доказательство…';
+  try {
+    const idn = await zkpIdentity(secret);
+    const proof = await zkpLabProve(idn, $('#labChallenge').value);
+    labLastProof = proof;
+    $('#labIdOut').textContent = idn.id;
+    $('#labProof').value = proof;
+    $('#labProveOut').style.display = 'block';
+    toast('🧪 Доказательство создано — секретное слово в нём не содержится', 'ok');
+  } catch (er) { console.error(er); toast('Ошибка: ' + pqErrMsg(er), 'err', 5000); }
+  finally { btn.disabled = false; btn.textContent = old; }
+});
+$('#btnLabIdCopy').addEventListener('click', () => copyText($('#labIdOut').textContent, 'ZKP-ID скопирован'));
+$('#btnLabProofCopy').addEventListener('click', () => copyText($('#labProof').value, 'Доказательство скопировано'));
+
+async function labCheck(bytes, tampered) {
+  const card = $('#labResult'), msg = $('#labResultMsg'), det = $('#labResultDetail');
+  card.className = 'zkpcard show wait';
+  msg.textContent = '⏳ Проверяю…'; det.textContent = '';
+  const res = await zkpLabVerifyBytes(bytes);
+  const exp = normId($('#labExpectId').value);
+  if (res.ok) {
+    if (exp && exp !== normId(res.id)) {
+      card.className = 'zkpcard show warn';
+      msg.textContent = `⚠️ Доказательство верно, но ZKP-ID (${res.id}) не совпадает с ожидаемым. Секрет знает кто-то другой.`;
+    } else {
+      card.className = 'zkpcard show ok';
+      msg.textContent = `🕵️ ZKP-верификация пройдена ✓ — доказано владение секретом ZKP-ID: ${res.id}; сам секрет не раскрыт` + (exp ? ' · ID совпадает с ожидаемым ✓' : '');
+    }
+  } else {
+    card.className = 'zkpcard show bad';
+    msg.textContent = tampered
+      ? '❌ Подделка обнаружена: изменили всего 1 бит — и доказательство перестало проходить проверку.'
+      : '❌ Проверка не пройдена: доказательство повреждено, изменено или создано для другого сообщения.';
+  }
+  det.textContent = `Сообщение-вызов: «${res.challenge}»`;
+}
+$('#btnLabVerify').addEventListener('click', async () => {
+  try { ensureCrypto(); await labCheck(zkpLabParse($('#labProofIn').value), false); }
+  catch (e) { $('#labResult').className = 'zkpcard'; toast(pqErrMsg(e), 'err', 5000); }
+});
+$('#btnLabTamper').addEventListener('click', async () => {
+  try {
+    ensureCrypto();
+    const raw = $('#labProofIn').value.trim() || labLastProof;
+    if (!raw) { toast('Сначала создайте или вставьте доказательство', 'warn'); return; }
+    const bytes = zkpLabParse(raw);
+    bytes[70] ^= 1; // 1 бит подписи
+    await labCheck(bytes, true);
+  } catch (e) { $('#labResult').className = 'zkpcard'; toast(pqErrMsg(e), 'err', 5000); }
+});
+function resetZkpUI() {
+  zkpCache = null; zkpTok++; zkpIdTok++; zkpLast = null; labLastProof = '';
+  ['#zkpMaster', '#labSecret', '#labChallenge', '#labProof', '#labProofIn', '#labExpectId', '#zkpExpectId'].forEach(sel => { $(sel).value = ''; });
+  ['#zkpMaster', '#labSecret'].forEach(sel => { $(sel).type = 'password'; });
+  $('#zkpMasterEye').textContent = '👁️'; $('#labSecretEye').textContent = '👁️';
+  $('#zkpToggle').checked = false;
+  $('#zkpCollapse').classList.remove('open');
+  $('#zkpIdOut').textContent = '—';
+  $('#zkpWeak').style.display = 'none'; $('#labWeak').style.display = 'none';
+  updateMeter($('#zkpMaster'), $('#zkpMeter')); updateMeter($('#labSecret'), $('#labMeter'));
+  $('#zkpDecCard').className = 'zkpcard';
+  $('#labResult').className = 'zkpcard';
+  $('#labProveOut').style.display = 'none';
+  closeZkpModal();
+  refreshEncBtn();
+}
+
+/* =====================  XTV-BUNDLE (UI)  ===================== */
+const bundleList = makeKeyList('#bundleKeys', {
+  prefix: 'bk', withMeter: false,
+  onChange(n) {
+    $('#bundleKeyCount').textContent = `${n} из ${MAX_KEYS}`;
+    $('#btnBundleAddKey').disabled = n >= MAX_KEYS;
+    refreshBundleSummary();
+  }
+});
+bundleList.reset(1);
+['#bundleZkpEye:#bundleZkp', '#bundlePassEye:#bundlePass', '#bundleUnlockEye:#bundleUnlockPass'].forEach(pair => {
+  const [b, i] = pair.split(':');
+  wireEye($(b), $(i));
+});
+function refreshBundleSummary() {
+  const pw = bundleList.values().filter(v => v.length).length;
+  $('#bundleSummary').textContent = `Паролей: ${pw} шт. · Постквантовый ключ ML-KEM: ${$('#bundlePqSec').value.trim() ? 'Да' : 'Нет'} · ZKP-ключ: ${$('#bundleZkp').value ? 'Да' : 'Нет'}`;
+}
+['#bundleKeys', '#bundlePqSec', '#bundleZkp'].forEach(sel => $(sel).addEventListener('input', refreshBundleSummary));
+$('#bundlePass').addEventListener('input', () => {
+  const bits = updateMeter($('#bundlePass'), $('#bundleMeter'));
+  $('#bundleWeak').style.display = $('#bundlePass').value && bits < 60 ? 'block' : 'none';
+});
+$('#btnBundleAddKey').addEventListener('click', () => { const i = bundleList.add(); if (i) i.focus(); });
+
+/* Подхват ключей из вкладки «Зашифровать» */
+function captureBundleFromEnc() {
+  const pws = encList.values().filter(v => v.length);
+  bundleList.setValues(pws.length ? pws : ['']);
+  let pqMissing = false;
+  $('#bundlePqSec').value = '';
+  if ($('#pqToggle').checked) {
+    const pubTxt = $('#pqPubIn').value.replace(/\s+/g, '');
+    if (pqPair && pubTxt && pubTxt === pqPair.pub) $('#bundlePqSec').value = pqPair.sec;
+    else pqMissing = true;
+  }
+  $('#bundleZkp').value = ($('#zkpToggle').checked && $('#zkpMaster').value) ? $('#zkpMaster').value : '';
+  refreshBundleSummary();
+  return { pqMissing };
+}
+function openBundle(forceCapture) {
+  const empty = bundleList.values().every(v => !v) && !$('#bundlePqSec').value.trim() && !$('#bundleZkp').value;
+  let info = null;
+  if (forceCapture || empty) info = captureBundleFromEnc();
+  $('#bundleModal').classList.add('show');
+  return info;
+}
+function closeBundleModal() { $('#bundleModal').classList.remove('show'); }
+$('#btnBundle').addEventListener('click', () => openBundle(false));
+$('#btnBundleClose').addEventListener('click', closeBundleModal);
+$('#bundleModal').addEventListener('click', e => { if (e.target.id === 'bundleModal') closeBundleModal(); });
+$('#btnBundleCapture').addEventListener('click', () => {
+  const r = captureBundleFromEnc();
+  toast(r.pqMissing ? 'Ключи подхвачены. Секретный ключ ML-KEM для этого публичного ключа неизвестен — вставьте XTV-PQ-SEC вручную.' : 'Ключи подхвачены из вкладки «Зашифровать»', r.pqMissing ? 'warn' : 'ok', 5500);
+});
+$('#btnBundleFromEnc').addEventListener('click', () => {
+  const r = openBundle(true);
+  toast(r.pqMissing ? 'Пароли и ZKP-ключ подхвачены. Секретный ключ ML-KEM неизвестен — вставьте XTV-PQ-SEC вручную.' : '🧳 Ключи подхвачены — задайте единую кодовую фразу', r.pqMissing ? 'warn' : 'ok', 5500);
+  setTimeout(() => $('#bundlePass').focus(), 80);
+});
+
+/* Сборка */
+let bundleStr = '';
+$('#btnBundleBuild').addEventListener('click', async e => {
+  const btn = e.currentTarget, old = btn.textContent;
+  try { ensureCrypto(); } catch (er) { toast(er.message, 'err', 5000); return; }
+  const pwRaw = bundleList.values();
+  const filled = pwRaw.filter(v => v.length);
+  if (filled.length && filled.length !== pwRaw.length) { toast('Заполните все пароли или удалите лишние строки', 'err'); return; }
+  let pqSec = '';
+  const pqRaw = $('#bundlePqSec').value.trim();
+  if (pqRaw) {
+    try { parsePQKey(pqRaw, 'SEC'); pqSec = pqRaw.replace(/\s+/g, ''); }
+    catch (er) { toast(pqErrMsg(er), 'err', 5500); return; }
+  }
+  const zkp = $('#bundleZkp').value;
+  if (!filled.length && !pqSec && !zkp) { toast('В пакете пока нечего хранить — добавьте пароли или ключи', 'err'); return; }
+  const pass = $('#bundlePass').value;
+  if (!pass) { toast('Введите единую кодовую фразу', 'err'); $('#bundlePass').focus(); return; }
+  if (pass !== $('#bundlePass2').value) { toast('Кодовые фразы не совпадают — опечатка сделала бы пакет невосстановимым', 'err', 5500); return; }
+  if (entropyBits(pass) < 60) toast('Фраза слабая: её можно подобрать офлайн, и тогда вскроются все ключи пакета', 'warn', 6000);
+  const obj = { v: 1, passwords: filled };
+  if (pqSec) obj.pqSec = pqSec;
+  if (zkp) obj.zkpSecret = zkp;
+  btn.disabled = true; btn.textContent = '⏳ Сжимаю и шифрую…';
+  try {
+    await sleep(30);
+    const r = await bundleBuild(obj, pass);
+    bundleStr = r.str;
+    $('#bundleOut').value = r.str;
+    $('#bundleStat').textContent = `JSON ${fmtSize(r.jsonLen)} → ${r.flag ? 'gzip ' : 'без сжатия (gzip недоступен) '}${fmtSize(r.bodyLen)} → XTV-BUNDLE ${fmtSize(r.str.length)} · PBKDF2-SHA512 ×${BUNDLE_ITER.toLocaleString('ru-RU')} + AES-256-GCM · контроль распаковки пройден ✅`;
+    $('#bundleResult').style.display = 'block';
+    toast('🧳 XTV-BUNDLE собран', 'ok');
+    setTimeout(() => $('#bundleResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (er) {
+    console.error(er);
+    toast(er instanceof BundleError ? er.message : 'Ошибка: ' + pqErrMsg(er), 'err', 6000);
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+$('#btnBundleCopy').addEventListener('click', () => bundleStr && copyText(bundleStr, 'XTV-BUNDLE скопирован'));
+$('#btnBundleDl').addEventListener('click', () => {
+  if (!bundleStr) return;
+  downloadBlob(new Blob([bundleStr + '\n'], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-${stamp()}.xtvkey`);
+  toast('💾 Файл ключей сохранён — храните его отдельно от крипто-блока', 'ok', 5000);
+});
+
+/* Быстрая разблокировка во вкладке «Расшифровать» */
+$('#btnBundleLoad').addEventListener('click', () => $('#bundleFile').click());
+$('#bundleFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (f.size > 600 * 1024) { toast('Файл слишком большой для XTV-BUNDLE', 'err'); return; }
+  const t = (await f.text()).trim();
+  if (!/^XTV-BUNDLE:/.test(t)) { toast('Это не файл ключей XTV-BUNDLE', 'err'); return; }
+  $('#bundleIn').value = t;
+  toast('📂 Файл ключей загружен: ' + f.name, 'ok');
+  $('#bundleUnlockPass').focus();
+});
+let bundleUnlockBusy = false;
+$('#btnBundleUnlock').addEventListener('click', async e => {
+  if (bundleUnlockBusy) return;
+  const btn = e.currentTarget, old = btn.textContent, msg = $('#bundleUnlockMsg');
+  try { ensureCrypto(); } catch (er) { toast(er.message, 'err', 5000); return; }
+  if (!$('#bundleIn').value.trim()) { toast('Вставьте строку XTV-BUNDLE или загрузите .xtvkey', 'err'); return; }
+  const pass = $('#bundleUnlockPass').value;
+  if (!pass) { toast('Введите единую кодовую фразу', 'err'); $('#bundleUnlockPass').focus(); return; }
+  bundleUnlockBusy = true;
+  btn.disabled = true; btn.textContent = '⏳ Распаковываю…';
+  msg.style.color = ''; msg.textContent = '';
+  try {
+    const obj = await bundleOpen($('#bundleIn').value, pass);
+    const parts = [];
+    if (obj.passwords.length) { decList.setValues(obj.passwords); parts.push(`паролей: ${obj.passwords.length}`); }
+    if (obj.pqSec) { $('#pqSecIn').value = obj.pqSec; parts.push('XTV-PQ-SEC'); }
+    let extra = '';
+    if (obj.zkpSecret) {
+      const saved = zkpCache;
+      const idn = await zkpIdentity(obj.zkpSecret);
+      extra = ` · ZKP-ключ в пакете: ZKP-ID ${idn.id}`;
+      zkpCache = saved === undefined ? null : saved;
+    }
+    $('#bundleUnlockPass').value = '';
+    let note = '', auto = false;
+    const pk = peekBlock($('#decIn').value);
+    if (pk) {
+      if (pk.n !== obj.passwords.length) note = ` ⚠️ В пакете паролей: ${obj.passwords.length}, а блоку нужно: ${pk.n} — проверьте, тот ли это пакет.`;
+      else if (pk.pq && !$('#pqSecIn').value.trim()) note = ' ⚠️ Блок с постквантовым слоем, а XTV-PQ-SEC в пакете нет — вставьте его вручную.';
+      else auto = true;
+    }
+    msg.style.color = '#9fe9ca';
+    msg.textContent = `✅ Подставлено: ${parts.join(', ') || 'ничего (в пакете только ZKP-ключ)'}${extra}.${note}${auto ? ' Запускаю расшифровку…' : ''}`;
+    toast('⚡ Ключи из XTV-BUNDLE подставлены', 'ok');
+    if (auto) setTimeout(() => $('#btnDecrypt').click(), 120);
+  } catch (er) {
+    if (er instanceof BundleAuthError) {
+      msg.style.color = '#ffb3be';
+      msg.textContent = '❌ GCM Authentication Failed: неверная кодовая фраза или пакет повреждён. Поля не изменены.';
+      toast('Неверная кодовая фраза или пакет повреждён', 'err', 5000);
+    } else if (er instanceof BundleError) {
+      msg.style.color = '#ffb3be';
+      msg.textContent = '⚠️ ' + er.message;
+      toast(er.message, 'err', 5500);
+    } else {
+      console.error(er);
+      msg.style.color = '#ffb3be';
+      msg.textContent = 'Ошибка: ' + pqErrMsg(er);
+      toast('Ошибка: ' + pqErrMsg(er), 'err', 5000);
+    }
+  } finally { bundleUnlockBusy = false; btn.disabled = false; btn.textContent = old; }
+});
+
+function resetBundleUI() {
+  bundleStr = '';
+  ['#bundlePqSec', '#bundleZkp', '#bundlePass', '#bundlePass2', '#bundleOut', '#bundleIn', '#bundleUnlockPass'].forEach(sel => { $(sel).value = ''; });
+  ['#bundleZkp:#bundleZkpEye', '#bundlePass:#bundlePassEye', '#bundleUnlockPass:#bundleUnlockEye'].forEach(pair => {
+    const [i, b] = pair.split(':');
+    $(i).type = 'password'; $(b).textContent = '👁️';
+  });
+  bundleList.reset(1);
+  updateMeter($('#bundlePass'), $('#bundleMeter'));
+  $('#bundleWeak').style.display = 'none';
+  $('#bundleResult').style.display = 'none';
+  $('#bundleStat').textContent = '';
+  $('#bundleUnlockMsg').textContent = '';
+  closeBundleModal();
+}
+
+/* =====================  ОЧИСТКА  ===================== */
+$('#btnWipe').addEventListener('click', async () => {
+  ['#encText', '#encOut', '#decIn', '#pqPubIn', '#pqSecIn', '#pqTestSec', '#pqPubOut', '#pqSecOut'].forEach(s => { $(s).value = ''; });
+  $('#encTextStat').textContent = '0 символов';
+  encList.reset(3);
+  decList.reset(3);
+  $('#decInfo').textContent = '';
+  clearFile();
+  generated = [];
+  pqPair = null;
+  renderPQ();
+  closePQModal();
+  $('#pqToggle').checked = false;
+  $('#pqCollapse').classList.remove('open');
+  $('#pqTestCard').style.display = 'none';
+  $('#pqDecBox').classList.remove('show');
+  refreshEncBtn();
+  $('#keycardRows').innerHTML = '';
+  $('#keycard').style.display = 'none';
+  $('#encResult').classList.remove('show', 'ok');
+  $('#encOutStat').textContent = '';
+  ['#encStages', '#decStages'].forEach(s => { $(s).classList.remove('show'); $(s).innerHTML = ''; });
+  clearDecResult();
+  resetStego();
+  resetZkpUI();
+  resetBundleUI();
+  try { await navigator.clipboard.writeText(''); } catch (e) { /* ignore */ }
+  toast('🧹 Все поля и буфер очищены', 'ok');
+});
+
+/* =====================  ЗВЁЗДНЫЙ ФОН  ===================== */
+(function stars() {
+  const cv = $('#stars'), ctx = cv.getContext('2d');
+  let w, h, pts = [];
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const n = Math.round(innerWidth * innerHeight / 9000);
+    pts = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: (Math.random() * 1.2 + .3) * dpr, p: Math.random() * Math.PI * 2, s: Math.random() * .02 + .005
+    }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      p.p += p.s;
+      const a = .35 + Math.sin(p.p) * .35;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(190,230,255,${Math.max(.05, a)})`;
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  resize();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) frame();
+  else { frame(); }
+})();
+
+/* Проверка поддержки при старте */
+try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 7000); }
+
+})();
+</script>
+</body>
+</html>
