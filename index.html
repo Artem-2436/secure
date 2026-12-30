@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault — тройное шифрование · Vinget</title>
+<title>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault — шифрование, ML-KEM-768, XTV-BUNDLE, ГФШ · Vinget</title>
 <style>
 :root{
   --bg:#05070d;
@@ -225,6 +225,12 @@ textarea:focus,input:focus{border-color:rgba(16,240,160,.65);box-shadow:inset 0 
 .holobadge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700;color:#e6dcff;background:rgba(120,90,255,.16);border:1px solid rgba(150,120,255,.55)}
 #encResult.holo #encOut,#encResult.holo #btnCopyBlock,#encResult.holo #btnDownloadBlock,#encResult.holo #stegoBox{display:none}
 .bundlebox{margin-bottom:24px;padding:16px;border-radius:20px;background:linear-gradient(145deg,rgba(255,198,92,.10),rgba(16,240,160,.05));border:1px solid rgba(255,198,92,.42);box-shadow:0 0 30px rgba(255,198,92,.08)}
+select{width:100%;color:var(--text);font-family:inherit;font-size:15px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;outline:none;box-shadow:inset 0 2px 10px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
+select:focus{border-color:rgba(16,240,160,.65);box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 0 0 3px rgba(16,240,160,.15)}
+select option{background:#0a1220;color:var(--text)}
+.pd-slot textarea{min-height:76px;margin-bottom:10px}
+.pddec{display:none;margin-bottom:24px;padding:16px;border-radius:20px;background:linear-gradient(145deg,rgba(16,240,160,.10),rgba(120,90,255,.08));border:1px solid rgba(16,240,160,.45);box-shadow:0 0 30px rgba(16,240,160,.10)}
+.pddec.show{display:block;animation:fadeUp .35s ease both}
 
 /* ---------- Анимация слоёв ---------- */
 .stages{display:none;gap:10px;margin:18px 0 6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -308,7 +314,7 @@ footer b{color:#8fe9c4}
       <div class="logo">🛡️</div>
       <div>
         <h1>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</h1>
-        <small>Каскад AES-256-GCM (1–8 ключей) · ⚛️ ML-KEM-768 · 🕵️ ZKP · 🧳 XTV-BUNDLE · 🌀 ГФШ · подразделение <b>Vinget</b></small>
+        <small>Каскад AES-256-GCM (1–8 ключей) · 🎭 XTV5 (2–100 слоёв) · ⚛️ ML-KEM-768 · 🕵️ ZKP · 🧳 XTV-BUNDLE · 🌀 ГФШ · подразделение <b>Vinget</b></small>
       </div>
     </div>
     <div class="top-right">
@@ -330,6 +336,17 @@ footer b{color:#8fe9c4}
   <section class="panel glass active" id="panel-enc">
 
     <div class="block">
+      <h2 class="sec">Режим работы</h2>
+      <label class="switch" for="pdToggle">
+        <input type="checkbox" id="pdToggle">
+        <span class="track"></span>
+        <span class="swtxt">🎭 Многослойный контейнер (Двойное дно / Plausible Deniability)
+          <small>От 2 до 100 независимых слотов в одном контейнере фиксированного размера. Свой пароль открывает только свой слот — число и содержимое остальных слоёв не раскрываются</small></span>
+      </label>
+      <div class="hint" style="margin-top:10px">Выключено — обычный каскад AES-256-GCM (1–8 ключей). Включено — контейнер XTV5 с двойным дном.</div>
+    </div>
+
+    <div class="block" id="encTypeBlock">
       <h2 class="sec">Тип данных</h2>
       <div class="seg" id="typeSeg">
         <button type="button" class="active" data-type="text">📝 Текст / Заметка</button>
@@ -359,7 +376,7 @@ footer b{color:#8fe9c4}
       </div>
     </div>
 
-    <div class="block">
+    <div class="block" id="encKeysBlock">
       <h2 class="sec">Независимые ключи <span class="cnt" id="encKeyCount"></span></h2>
       <div class="keys" id="encKeys"></div>
       <div class="keygen-row">
@@ -376,7 +393,7 @@ footer b{color:#8fe9c4}
       </div>
     </div>
 
-    <div class="block">
+    <div class="block" id="encPqBlock">
       <h2 class="sec">Постквантовая защита</h2>
       <label class="switch" for="pqToggle">
         <input type="checkbox" id="pqToggle">
@@ -403,7 +420,7 @@ footer b{color:#8fe9c4}
       </div></div></div>
     </div>
 
-    <div class="block">
+    <div class="block" id="encZkpBlock">
       <h2 class="sec">Доказательство авторства</h2>
       <label class="switch" for="zkpToggle">
         <input type="checkbox" id="zkpToggle">
@@ -428,7 +445,7 @@ footer b{color:#8fe9c4}
       </div></div></div>
     </div>
 
-    <div class="block">
+    <div class="block" id="encHoloBlock">
       <h2 class="sec">Голографический фрактальный слой</h2>
       <label class="switch" for="holoToggle">
         <input type="checkbox" id="holoToggle">
@@ -452,6 +469,55 @@ footer b{color:#8fe9c4}
         <div class="hint" id="holoCoverName" style="margin-top:8px">по умолчанию — космический фрактал Жюлиа из вашего ключа</div>
         <div class="hint" style="margin-top:10px">Из ключа (PBKDF2-SHA512 ×200 000) строится целочисленный хаотический поток: ChaCha20 ⊕ логистическое отображение r·x·(1−x) в точной 64-битной арифметике — результат одинаков на любом телефоне и ПК. Матрица N×N перемешивается 12–24 раундами обобщённой карты кота Арнольда и накрывается фазовой маской. Это дополнительная маскировка: надёжность по-прежнему даёт AES-256 внутри, а ключ-координату лучше задать отдельно от паролей каскада.</div>
       </div></div></div>
+    </div>
+
+    <div class="block" id="pdBox" style="display:none">
+      <h2 class="sec">🎭 Слоты контейнера <span class="cnt" id="pdSlotCount"></span></h2>
+      <div class="hint">У каждого слота свой текст (заметка) и свой пароль. Все слоты записываются в один контейнер фиксированного размера по смещениям, вычисленным из пароля; остальное место — случайный шум из crypto.getRandomValues. Пароль открывает только свой слот.</div>
+      <div class="keygen-row">
+        <button class="btn" id="pdAdd" type="button">➕ Добавить слот</button>
+        <button class="btn" id="pdGenAll" type="button">🎲 Автозаполнить случайными паролями</button>
+      </div>
+      <div class="keys" id="pdSlots" style="margin-top:14px"></div>
+      <div class="hint" id="pdSizeHint" style="margin-top:12px"></div>
+
+      <h2 class="sec" style="margin:22px 0 10px">Размер контейнера</h2>
+      <div class="key">
+        <label for="pdSize">Фиксированный размер (кратно 4 КБ)</label>
+        <select id="pdSize">
+          <option value="4096">4 КБ</option>
+          <option value="16384" selected>16 КБ</option>
+          <option value="65536">64 КБ</option>
+          <option value="262144">256 КБ</option>
+          <option value="1048576">1024 КБ (1 МБ)</option>
+        </select>
+        <div class="hint" style="margin-top:8px">Если слоты не помещаются без пересечений, размер автоматически увеличится до следующего подходящего (до 1024 КБ). Незанятое место заполняется случайным шумом, неотличимым от шифротекста.</div>
+      </div>
+
+      <h2 class="sec" style="margin:22px 0 10px">🧳 Мастер-пакет XTV-BUNDLE (.xtvkey)</h2>
+      <div class="key">
+        <label for="pdBundlePass">Кодовая фраза пакета (защищает все слоты и пароли)</label>
+        <div class="row">
+          <input type="password" id="pdBundlePass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Кодовая фраза для .xtvkey">
+          <button type="button" class="eye" id="pdBundlePassEye" title="Показать / скрыть" aria-label="Показать или скрыть кодовую фразу">👁️</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Пакет XTV-BUNDLE v2: gzip + PBKDF2-SHA512 ×300 000 + AES-256-GCM. Введите кодовую фразу, затем собирайте .xtvkey или импортируйте его обратно (файл либо текст ниже). Храните пакет отдельно от контейнера.</div>
+        <div class="keygen-row">
+          <button class="btn" id="btnPdbDl" type="button">💾 Собрать и скачать .xtvkey</button>
+          <button class="btn" id="btnPdbCopy" type="button">📋 Скопировать XTV-BUNDLE</button>
+        </div>
+        <textarea id="pdbOut" class="mono" readonly spellcheck="false" style="min-height:96px;margin-top:12px" placeholder="XTV-BUNDLE:… — здесь появится собранный мастер-пакет"></textarea>
+        <div class="keygen-row">
+          <button class="btn" id="btnPdbLoad" type="button">📂 Импорт из файла .xtvkey</button>
+          <input type="file" id="pdbFile" accept=".xtvkey,.txt,text/plain,application/octet-stream" hidden>
+        </div>
+        <textarea id="pdbIn" class="mono" spellcheck="false" style="min-height:72px;margin-top:12px" placeholder="XTV-BUNDLE:… — вставьте сюда пакет для импорта"></textarea>
+        <div class="keygen-row" style="margin-top:8px">
+          <button class="btn" id="btnPdbImport" type="button">📥 Импортировать слоты из текста</button>
+        </div>
+        <div class="stat" id="pdbStat"></div>
+      </div>
+      <div class="stat" id="pdProgress" style="margin-top:12px"></div>
     </div>
 
     <button class="btn primary big" id="btnEncrypt" type="button">🛡️ Зашифровать тремя ключами</button>
@@ -500,6 +566,26 @@ footer b{color:#8fe9c4}
         </div>
       </div>
     </div>
+
+    <div class="result" id="pdResult">
+      <h3>✅ Многослойный контейнер готов</h3>
+      <textarea id="pdOut" class="mono" readonly spellcheck="false" style="min-height:220px"></textarea>
+      <div class="stat" id="pdOutStat"></div>
+      <div class="acts">
+        <button class="btn primary" id="btnPdCopy" type="button">📋 Скопировать контейнер</button>
+        <button class="btn" id="btnPdDl" type="button">💾 Скачать контейнер (.txt)</button>
+        <button class="btn" id="btnPdKeyDl" type="button">🧳 Скачать .xtvkey</button>
+        <button class="btn" id="btnPdKeyCopy" type="button">📋 Скопировать XTV-BUNDLE</button>
+      </div>
+      <div class="keycard" id="pdKeycard" style="display:block">
+        <h3>🔑 Слоты и пароли — сохраните их! Без пароля слот не восстановить.</h3>
+        <textarea id="pdSlotList" class="mono" readonly spellcheck="false" style="min-height:150px;max-height:320px"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn small" id="btnPdSlotListCopy" type="button">📋 Скопировать список слотов и паролей</button>
+          <button class="btn small" id="btnPdSlotListDl" type="button">💾 Скачать список (.txt)</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== ВКЛАДКА 2: РАСШИФРОВКА ===================== -->
@@ -516,6 +602,18 @@ footer b{color:#8fe9c4}
         <button class="btn ghost small" id="btnPaste" type="button">📥 Вставить из буфера</button>
       </div>
       <div class="hint" style="margin-top:10px">Можно перетащить сюда файл .txt, стего-PNG или голограмму ГФШ — блок извлечётся (голограмма — после ввода ключа-координаты).</div>
+    </div>
+
+    <div class="pddec" id="pdDecBox">
+      <div class="pqbadge">🎭 Многослойный контейнер · Правдоподобное отрицание</div>
+      <h2 class="sec" style="margin:12px 0 8px">Пароль слота</h2>
+      <div class="key" style="padding:0;border:0;background:none"><div class="row">
+        <input type="password" id="pdDecPass" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Пароль любого слота">
+        <button type="button" class="eye" id="pdDecEye" aria-label="Показать или скрыть пароль">👁️</button>
+      </div></div>
+      <div class="hint" style="margin-top:10px">Введите пароль любого слота. Откроется только этот слот: наличие и общее число остальных слоёв не раскрывается. Неверный пароль даёт то же сообщение, что и пароль от несуществующего слота.</div>
+      <div style="margin-top:12px"><button class="btn primary big" id="btnPdDecrypt" type="button">🔓 Открыть слот</button></div>
+      <div class="result" id="pdDecResult"></div>
     </div>
 
     <div class="holodec" id="holoDecBox">
@@ -566,7 +664,7 @@ footer b{color:#8fe9c4}
       </div>
     </div>
 
-    <div class="block">
+    <div class="block" id="decKeysBlock">
       <h2 class="sec">Ключи <span class="cnt" id="decKeyCount"></span></h2>
       <div class="hint" id="decInfo" style="margin-bottom:12px;color:#9fe9ca"></div>
       <div class="keys" id="decKeys"></div>
@@ -585,7 +683,7 @@ footer b{color:#8fe9c4}
   </section>
 
   <footer>
-    <b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</b> · Vinget · PBKDF2-SHA512 ×150 000 · AES-256-GCM ×(1–8 слоёв) · ML-KEM-768 (опц.)<br>
+    <b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</b> · Vinget · PBKDF2-SHA512 ×150 000 · AES-256-GCM ×(1–8 слоёв) · 🎭 XTV5 (2–100 слотов, правдоподобное отрицание) · ML-KEM-768 (опц.)<br>
     Все операции выполняются локально в вашем браузере. Данные никуда не отправляются.
   </footer>
 </div>
@@ -825,6 +923,7 @@ function peekBlock(text) {
   let r;
   try { r = b64ToBytes(b.slice(0, 8)); } catch (e) { return null; }
   if (r[0] !== 0x58 || r[1] !== 0x54 || r[2] !== 0x56) return null;
+  if (r[3] === 0x35) return { pd: true, n: 0, pq: false, zkp: false };
   if (r[3] === 0x31) return { n: 3, pq: false, zkp: false };
   if (r[3] === 0x32 && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: false, zkp: false };
   if (r[3] === 0x33 && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: true, zkp: false };
@@ -1157,7 +1256,7 @@ const BUNDLE_MAGIC = [0x58, 0x54, 0x42, 0x31];
 const BUNDLE_ITER = 300000;
 const BUNDLE_PREFIX = 'XTV-BUNDLE:';
 const BUNDLE_HDR = 4 + 1 + SALT_LEN + IV_LEN;
-const BUNDLE_MAX = 2 * 1024 * 1024;
+const BUNDLE_MAX = 4 * 1024 * 1024;
 
 async function deriveKeyIter(password, salt, iterations) {
   const material = await crypto.subtle.importKey('raw', enc.encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
@@ -1198,6 +1297,7 @@ async function bundleSeal(body, flag, pass) {
   return BUNDLE_PREFIX + bytesToB64(concatBytes(header, ct));
 }
 function bundleValidate(obj) {
+  if (obj && obj.v === 2) return pdbValidate(obj);
   if (!obj || obj.v !== 1 || !Array.isArray(obj.passwords) || obj.passwords.length > MAX_KEYS || obj.passwords.some(x => typeof x !== 'string')
     || (obj.pqSec != null && typeof obj.pqSec !== 'string') || (obj.zkpSecret != null && typeof obj.zkpSecret !== 'string')) {
     throw new BundleError('Неверная структура пакета: файл повреждён или создан другой версией.');
@@ -1209,7 +1309,7 @@ async function bundleOpen(str, pass) {
   const t = (str || '').trim().replace(/\s+/g, '');
   if (!t.startsWith(BUNDLE_PREFIX)) throw new BundleError('Строка должна начинаться с «XTV-BUNDLE:».');
   const b = t.slice(BUNDLE_PREFIX.length);
-  if (!b || b.length > 400000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b)) throw new BundleError('Пакет содержит недопустимые символы или скопирован не полностью.');
+  if (!b || b.length > 6000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b)) throw new BundleError('Пакет содержит недопустимые символы или скопирован не полностью.');
   let raw;
   try { raw = b64ToBytes(b); } catch (e) { throw new BundleError('Не удалось декодировать Base64 пакета.'); }
   if (raw.length < BUNDLE_HDR + TAG_LEN) throw new BundleError('Пакет слишком короткий или повреждён.');
@@ -1240,6 +1340,199 @@ async function bundleBuild(obj, pass) {
   return { str, jsonLen: json.length, bodyLen: body.length, flag };
 }
 
+/* =====================  МНОГОСЛОЙНЫЙ КОНТЕЙНЕР / PLAUSIBLE DENIABILITY (XTV5)  ===================== */
+/*
+  Контейнер фиксированного размера S (кратно 4096 байт: 4 / 16 / 64 / 256 / 1024 КБ).
+  Весь объём заполнен случайным шумом (crypto.getRandomValues); слоты вписаны в него
+  по детерминированным смещениям. Число слотов нигде не хранится.
+
+  Заголовок контейнера (32 байта, PD_HDR), входит в AAD каждого слота:
+    0..3    magic «XTV5» (0x58 0x54 0x56 0x35) — общий префикс с блоками TriVault
+    4       версия контейнера = 1
+    5       KDF = 1 (PBKDF2-SHA512 ×150 000 → AES-256-GCM)
+    6..7    резерв (0)
+    8..11   полный размер контейнера S (uint32 big-endian)
+    12..15  резерв (0)
+    16..31  соль блока (16 случайных байт; перегенерируется при пересечении слотов)
+
+  Запись слота (расположена по смещению off, off ∈ [32, S − 16)):
+    off+0..3    L = длина шифротекста с тегом GCM (uint32 big-endian)
+    off+4..15   IV (12 байт)
+    off+16..    AES-256-GCM( JSON { v: 1, t: "<текст слота>" } ), тег 16 байт в конце
+    AAD = заголовок (32 Б) || off (uint32 BE) || L (uint32 BE)
+
+  Смещение off детерминированно вычисляется из пароля и соли блока:
+    H = SHA-512( "XTV5-PD-OFF-v1" || salt || UTF-8(NFC(пароль)) )
+    off = 32 + (первые 6 байт H как 48-битное BE-число) mod (S − 32 − 16)
+  Ключ слота: PBKDF2-SHA512(пароль, salt, 150 000) → 256 бит (AES-GCM).
+
+  Пересечение записей запрещено: если диапазоны [off, off + 16 + L) пересекаются или
+  выходят за S, соль блока перегенерируется (пароли слотов должны различаться).
+  Если контейнер слишком плотный — берётся следующий размер из PD_SIZES.
+  Расшифровка: по паролю вычисляется только одно смещение; неверный пароль и пароль
+  от несуществующего слота дают одинаковый отказ PDAuthError без подробностей.
+
+  Мастер-пакет XTV-BUNDLE v2 (.xtvkey): тот же формат XTB1 (gzip + AES-256-GCM на
+  PBKDF2-ключе от кодовой фразы), внутри JSON { v: 2, kind: "pd", slots: [ { t, p }, … ] }
+  — до 100 пар «текст слота → пароль».
+*/
+const PD_MAGIC = [0x58, 0x54, 0x56, 0x35]; // «XTV5»
+const PD_MIN_SLOTS = 2, PD_MAX_SLOTS = 100;
+const PD_HDR = 32, PD_SALT_LEN = 16, PD_IV_LEN = 12, PD_TAG_LEN = 16, PD_REC_HDR = 4 + PD_IV_LEN;
+const PD_SIZES = [4096, 16384, 65536, 262144, 1048576];
+const PD_OFF_DOMAIN = enc.encode('XTV5-PD-OFF-v1');
+const PD_SALT_TRIES = 2500;          // попыток перегенерации соли блока
+const PD_MAX_LAMBDA = 6.2;           // порог плотности для случайного размещения
+const PD_MAX_SLOT = 32 * 1024;       // максимальная длина UTF-8 JSON слота
+const PD_KDF_ITER = PBKDF2_ITER;
+
+async function pdRandomBytes(len) {
+  const out = new Uint8Array(len);
+  for (let o = 0; o < len; o += 65536) crypto.getRandomValues(out.subarray(o, Math.min(len, o + 65536)));
+  return out;
+}
+function pdU32(v) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, v >>> 0, false);
+  return b;
+}
+function pdHeader(size, salt) {
+  const h = new Uint8Array(PD_HDR);
+  h.set(PD_MAGIC, 0);
+  h[4] = 1; h[5] = 1;
+  new DataView(h.buffer).setUint32(8, size, false);
+  h.set(salt, 16);
+  return h;
+}
+function pdParseHeader(raw) {
+  if (raw.length < PD_HDR + PD_REC_HDR + PD_TAG_LEN) throw new FormatError('Контейнер слишком короткий или повреждён.');
+  for (let i = 0; i < 4; i++) if (raw[i] !== PD_MAGIC[i]) throw new FormatError('Неверная сигнатура: это не многослойный контейнер XTV5.');
+  if (raw[4] !== 1 || raw[5] !== 1) throw new FormatError('Неизвестная версия или KDF контейнера.');
+  const size = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(8, false);
+  if (size !== raw.length) throw new FormatError('Размер контейнера в заголовке не совпадает с длиной блока — блок повреждён.');
+  if (size % 4096 !== 0) throw new FormatError('Размер контейнера не кратен 4 КБ — блок повреждён.');
+  return { size, salt: raw.slice(16, 32), header: raw.slice(0, PD_HDR) };
+}
+async function pdOffsetFor(password, salt, size) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-512', concatBytes(PD_OFF_DOMAIN, salt, enc.encode(password.normalize('NFC')))));
+  const dv = new DataView(h.buffer, h.byteOffset, h.byteLength);
+  const u = dv.getUint32(0, false) * 65536 + dv.getUint16(4, false);
+  return PD_HDR + (u % (size - PD_HDR - PD_REC_HDR));
+}
+
+/* Поиск соли блока, при которой записи слотов не пересекаются */
+async function pdFindLayout(passList, plainLens, size) {
+  const n = passList.length;
+  const usable = size - PD_HDR - PD_REC_HDR;
+  const recLens = plainLens.map(l => PD_REC_HDR + l + PD_TAG_LEN);
+  let total = 0;
+  for (const l of recLens) total += l;
+  if (total > usable) return { ok: false };
+  const avgRec = total / n;
+  const lambda = (n * n * avgRec) / (2 * usable); // ≈ ожидаемое число пересечений при случайных смещениях
+  if (lambda > PD_MAX_LAMBDA) return { ok: false };
+  for (let attempt = 0; attempt < PD_SALT_TRIES; attempt++) {
+    const salt = crypto.getRandomValues(new Uint8Array(PD_SALT_LEN));
+    const offs = await Promise.all(passList.map(p => pdOffsetFor(p, salt, size)));
+    const recs = offs.map((off, k) => ({ off, end: off + recLens[k] }));
+    if (recs.some(r => r.end > size)) continue;
+    recs.sort((a, b) => a.off - b.off);
+    let clash = false;
+    for (let k = 1; k < n; k++) if (recs[k].off < recs[k - 1].end) { clash = true; break; }
+    if (!clash) return { ok: true, salt, offsets: offs, attempts: attempt + 1 };
+  }
+  return { ok: false };
+}
+
+async function pdEncrypt(slots, sizeWanted, onStage) {
+  ensureCrypto();
+  const n = slots.length;
+  if (n < PD_MIN_SLOTS || n > PD_MAX_SLOTS) throw new PDError(`Количество слотов: от ${PD_MIN_SLOTS} до ${PD_MAX_SLOTS}.`);
+  const passList = slots.map(s => s.pass);
+  if (passList.some(p => !p)) throw new PDError('Заполните пароли всех слотов.');
+  if (new Set(passList.map(p => p.normalize('NFC'))).size !== n) throw new PDError('Пароли слотов должны различаться — иначе слоты получат одинаковое смещение.');
+  const plains = slots.map(s => enc.encode(JSON.stringify({ v: 1, t: s.note })));
+  if (plains.some(p => p.length > PD_MAX_SLOT)) throw new PDError('Текст слота слишком длинный (максимум 32 КБ на слот).');
+  const plainLens = plains.map(p => p.length);
+  let chosen = null;
+  for (const size of PD_SIZES) {
+    if (size < sizeWanted) continue;
+    onStage && onStage(-1, n, `⏳ Подбираю соль и смещения для ${size / 1024} КБ…`);
+    const lay = await pdFindLayout(passList, plainLens, size);
+    if (lay.ok) { chosen = { size, ...lay }; break; }
+  }
+  if (!chosen) throw new PDError('Слоты не удалось разместить без пересечений даже в 1 МБ. Уменьшите тексты слотов или их число.');
+  const { size, salt, offsets } = chosen;
+  onStage && onStage(-1, n, '⏳ Готовлю ключи слотов (PBKDF2-SHA512 ×150 000)…');
+  const keys = await Promise.all(passList.map(p => deriveKey(p, salt)));
+  const raw = await pdRandomBytes(size);
+  const header = pdHeader(size, salt);
+  raw.set(header, 0);
+  const dv = new DataView(raw.buffer);
+  for (let k = 0; k < n; k++) {
+    const off = offsets[k];
+    const iv = crypto.getRandomValues(new Uint8Array(PD_IV_LEN));
+    const L = plains[k].length + PD_TAG_LEN;
+    const aad = concatBytes(header, pdU32(off), pdU32(L));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, keys[k], plains[k]));
+    if (ct.length !== L) throw new PDError('Внутренняя ошибка длины шифротекста слота.');
+    dv.setUint32(off, L, false);
+    raw.set(iv, off + 4);
+    raw.set(ct, off + 16);
+    onStage && onStage(k, n, `⏳ Шифрую слот ${k + 1} из ${n}…`);
+    if ((k + 1) % 8 === 0) await sleep(0);
+  }
+  // Контроль: первый слот читается обратно своим паролем и даёт исходный текст
+  const chk = await pdDecryptRaw(raw, slots[0].pass);
+  if (chk.text !== slots[0].note) throw new PDError('Контроль целостности контейнера не пройден.');
+  return { raw, size, salt, offsets, slots: n, attempts: chosen.attempts, bumped: size > sizeWanted };
+}
+
+async function pdDecryptRaw(raw, password) {
+  ensureCrypto();
+  const { size, salt, header } = pdParseHeader(raw);
+  const off = await pdOffsetFor(password, salt, size);
+  const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const L = dv.getUint32(off, false);
+  if (L < PD_TAG_LEN || L > Math.min(PD_MAX_SLOT + PD_TAG_LEN, size - off - PD_REC_HDR)) throw new PDAuthError();
+  const key = await deriveKey(password, salt);
+  const iv = raw.slice(off + 4, off + 4 + PD_IV_LEN);
+  const ct = raw.slice(off + PD_REC_HDR, off + PD_REC_HDR + L);
+  let pt;
+  try {
+    const aad = concatBytes(header, pdU32(off), pdU32(L));
+    pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, key, ct));
+  } catch (e) { throw new PDAuthError(); }
+  let obj;
+  try { obj = JSON.parse(dec.decode(pt)); } catch (e) { throw new PDAuthError(); }
+  if (!obj || obj.v !== 1 || typeof obj.t !== 'string') throw new PDAuthError();
+  return { text: obj.t, size };
+}
+
+/* XTV-BUNDLE v2 для слотов: { v: 2, kind: "pd", slots: [ { t: текст, p: пароль }, … ] } */
+function pdbValidate(obj) {
+  if (!obj || obj.v !== 2 || obj.kind !== 'pd' || !Array.isArray(obj.slots)) throw new BundleError('Неверная структура пакета слотов: файл повреждён или создан другой версией.');
+  if (obj.slots.length < PD_MIN_SLOTS || obj.slots.length > PD_MAX_SLOTS) throw new BundleError(`В пакете слотов должно быть от ${PD_MIN_SLOTS} до ${PD_MAX_SLOTS}.`);
+  const slots = obj.slots.map((s, i) => {
+    if (!s || typeof s.t !== 'string' || typeof s.p !== 'string' || !s.p) throw new BundleError(`Некорректный слот #${i + 1} в пакете.`);
+    return { t: s.t, p: s.p };
+  });
+  const pws = slots.map(s => s.p.normalize('NFC'));
+  if (new Set(pws).size !== pws.length) throw new BundleError('В пакете есть слоты с одинаковыми паролями — они не могут быть размещены без пересечений.');
+  return { v: 2, kind: 'pd', slots };
+}
+async function pdbBuild(slots, pass) {
+  const obj = pdbValidate({ v: 2, kind: 'pd', slots: slots.map(s => ({ t: s.note, p: s.pass })) });
+  return bundleBuild(obj, pass);
+}
+async function pdbOpen(str, pass) {
+  const obj = await bundleOpen(str, pass);
+  if (obj.v !== 2) throw new BundleError('Это обычный XTV-BUNDLE с паролями каскада, а не мастер-пакет слотов.');
+  return obj;
+}
+
+class PDError extends Error {}
+class PDAuthError extends Error {}
 class BundleError extends Error {}
 class BundleAuthError extends Error {}
 class ZkpError extends Error {}
@@ -1625,6 +1918,12 @@ function genLabel(n) { return `🎲 Сгенерировать ${n} случай
 let encCount = 3;
 function copyAllLabel(n) { return n === 1 ? '📋 Скопировать ключ' : `📋 Скопировать все ${n} ${n < 5 ? 'ключа' : 'ключей'}`; }
 function refreshEncBtn() {
+  const pdOn = $('#pdToggle') && $('#pdToggle').checked;
+  if (pdOn) {
+    const cnt = document.querySelectorAll('#pdSlots .pd-slot').length;
+    $('#btnEncrypt').textContent = `🎭 Зашифровать контейнер (слотов: ${cnt})`;
+    return;
+  }
   const pq = $('#pqToggle') && $('#pqToggle').checked;
   const zk = $('#zkpToggle') && $('#zkpToggle').checked;
   $('#btnEncrypt').textContent = `🛡️ Зашифровать ${keysPhrase(encCount)}` + (pq ? ' + ⚛️ ML-KEM-768' : '') + (zk ? ' + 🕵️ ZKP' : '') + (($('#holoToggle') && $('#holoToggle').checked) ? ' + 🌀 ГФШ' : '');
@@ -1938,6 +2237,7 @@ let encBusy = false;
 $('#btnEncrypt').addEventListener('click', async () => {
   if (encBusy) return;
   try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  if ($('#pdToggle').checked) { await runPdEncrypt(); return; }
 
   const keys = encList.values();
   const usePQ = $('#pqToggle').checked;
@@ -2069,6 +2369,20 @@ function syncDecCount() {
   }
   const pk = peekBlock($('#decIn').value);
   const info = $('#decInfo');
+  const isPd = !!(pk && pk.pd);
+  $('#pdDecBox').classList.toggle('show', isPd);
+  $('#decKeysBlock').style.display = isPd ? 'none' : '';
+  $('#btnDecrypt').style.display = isPd ? 'none' : '';
+  $('#bundleBox').style.display = isPd ? 'none' : '';
+  if (isPd) {
+    $('#pqDecBox').classList.remove('show');
+    runZkpCheck(null);
+    $('#decInfo').textContent = '';
+    clearDecResult();
+    clearPdDecResult();
+    return;
+  }
+  clearPdDecResult();
   $('#pqDecBox').classList.toggle('show', !!(pk && pk.pq));
   runZkpCheck(pk && pk.zkp ? $('#decIn').value : null);
   if (pk) {
@@ -2859,6 +3173,7 @@ $('#btnBundleUnlock').addEventListener('click', async e => {
   msg.style.color = ''; msg.textContent = '';
   try {
     const obj = await bundleOpen($('#bundleIn').value, pass);
+    if (obj.v === 2) throw new BundleError('Это мастер-пакет слотов многослойного контейнера. Импортируйте его в блоке «Многослойный контейнер» на вкладке «Зашифровать».');
     const parts = [];
     if (obj.passwords.length) { decList.setValues(obj.passwords); parts.push(`паролей: ${obj.passwords.length}`); }
     if (obj.pqSec) { $('#pqSecIn').value = obj.pqSec; parts.push('XTV-PQ-SEC'); }
@@ -2913,6 +3228,323 @@ function resetBundleUI() {
   $('#bundleStat').textContent = '';
   $('#bundleUnlockMsg').textContent = '';
   closeBundleModal();
+}
+
+/* =====================  МНОГОСЛОЙНЫЙ КОНТЕЙНЕР (UI)  ===================== */
+let pdUid = 0;
+const pdBox = $('#pdSlots');
+const pdList = {
+  get count() { return pdBox.children.length; },
+  cards() { return $$('.pd-slot', pdBox); },
+  values() { return pdList.cards().map(d => ({ note: $('.pd-note', d).value, pass: $('.pd-pass', d).value })); },
+  add(note = '', pass = '') {
+    if (pdList.count >= PD_MAX_SLOTS) { toast(`Максимум ${PD_MAX_SLOTS} слотов`, 'warn'); return null; }
+    const uid = ++pdUid;
+    const d = document.createElement('div');
+    d.className = 'key pd-slot';
+    d.innerHTML = `
+      <label><span class="num"></span><span class="ltxt"></span></label>
+      <textarea class="pd-note" id="pdn${uid}" spellcheck="false"></textarea>
+      <div class="row">
+        <input type="password" class="pd-pass" id="pdp${uid}" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="eye" title="Показать / скрыть" aria-label="Показать или скрыть пароль">👁️</button>
+        <button type="button" class="rmkey" title="Удалить этот слот" aria-label="Удалить этот слот">🗑️</button>
+      </div>`;
+    pdBox.appendChild(d);
+    const ta = $('.pd-note', d), inp = $('.pd-pass', d);
+    ta.value = note; inp.value = pass;
+    $('.eye', d).addEventListener('click', e => {
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      e.currentTarget.textContent = show ? '🙈' : '👁️';
+    });
+    $('.rmkey', d).addEventListener('click', () => pdList.remove(d));
+    pdList.renumber();
+    return d;
+  },
+  remove(d) {
+    if (pdList.count <= PD_MIN_SLOTS) { toast(`Нужно минимум ${PD_MIN_SLOTS} слота`, 'warn'); return; }
+    d.remove();
+    pdList.renumber();
+  },
+  renumber() {
+    const n = pdList.count;
+    pdList.cards().forEach((d, i) => {
+      $('.num', d).textContent = i + 1;
+      $('.ltxt', d).textContent = `Слот #${i + 1} · заметка и пароль`;
+      $('.pd-note', d).placeholder = `Текст или заметка слота #${i + 1}…`;
+      $('.pd-pass', d).placeholder = `Пароль слота #${i + 1}`;
+      $('.rmkey', d).disabled = n <= PD_MIN_SLOTS;
+    });
+    const cnt = $('#pdSlotCount');
+    if (cnt) cnt.textContent = `${n} из ${PD_MAX_SLOTS}`;
+    const addBtn = $('#pdAdd'); if (addBtn) addBtn.disabled = n >= PD_MAX_SLOTS;
+    refreshEncBtn();
+    updatePdSizeHint();
+  },
+  setSlots(arr) {
+    pdBox.innerHTML = '';
+    arr.slice(0, PD_MAX_SLOTS).forEach(s => pdList.add(s.note || '', s.pass || ''));
+    while (pdList.count < PD_MIN_SLOTS) pdList.add();
+    pdList.renumber();
+  },
+  reset(n = PD_MIN_SLOTS) {
+    pdBox.innerHTML = '';
+    for (let i = 0; i < n; i++) pdList.add();
+  },
+  genAll() {
+    try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+    const cards = pdList.cards();
+    cards.forEach(d => { $('.pd-pass', d).value = randomKey(24); });
+    toast(`🎲 Случайные пароли сгенерированы для всех слотов: ${cards.length}`, 'ok');
+  }
+};
+pdList.reset(PD_MIN_SLOTS);
+pdBox.addEventListener('input', updatePdSizeHint);
+
+function updatePdSizeHint() {
+  const el = $('#pdSizeHint');
+  if (!el) return;
+  const n = pdList.count;
+  const noteBytes = pdList.values().reduce((s, v) => s + enc.encode(v.note).length, 0);
+  const need = PD_HDR + n * (PD_REC_HDR + PD_TAG_LEN + 40) + noteBytes;
+  const rec = n > 40 ? '1024 КБ' : (n > 12 ? '256 КБ' : (n > 4 ? '64 КБ' : '16 КБ'));
+  el.textContent = `Слотов: ${n}. Тексты занимают ~${fmtSize(noteBytes)}, с запасом нужно ~${fmtSize(need)}. Рекомендуемый размер контейнера: ${rec}.`;
+}
+
+function applyPdMode(on) {
+  ['#encTypeBlock', '#encKeysBlock', '#encPqBlock', '#encZkpBlock', '#encHoloBlock'].forEach(s => { const el = $(s); if (el) el.style.display = on ? 'none' : ''; });
+  $('#encTextBox').style.display = (!on && dataType === 'text') ? '' : 'none';
+  $('#encFileBox').style.display = (!on && dataType === 'file') ? '' : 'none';
+  $('#pdBox').style.display = on ? '' : 'none';
+  $('#encResult').style.display = on ? 'none' : '';
+  $('#pdResult').style.display = on ? '' : 'none';
+  if (on) $('#encResult').classList.remove('show', 'ok', 'holo');
+  else $('#pdResult').classList.remove('show', 'ok');
+  refreshEncBtn();
+  updatePdSizeHint();
+}
+$('#pdToggle').addEventListener('change', e => applyPdMode(e.target.checked));
+$('#pdAdd').addEventListener('click', () => {
+  const d = pdList.add();
+  if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); $('.pd-note', d).focus(); }
+});
+$('#pdGenAll').addEventListener('click', () => pdList.genAll());
+applyPdMode(false);
+
+let pdEncRunning = false;
+async function runPdEncrypt() {
+  if (pdEncRunning) return;
+  const slots = pdList.values();
+  if (slots.length < PD_MIN_SLOTS || slots.length > PD_MAX_SLOTS) { toast(`Количество слотов: от ${PD_MIN_SLOTS} до ${PD_MAX_SLOTS}`, 'err'); return; }
+  const cards = pdList.cards();
+  for (let i = 0; i < slots.length; i++) {
+    if (!slots[i].note.trim()) { toast(`Введите текст слота #${i + 1}`, 'err'); cards[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); $('.pd-note', cards[i]).focus(); return; }
+    if (!slots[i].pass) { toast(`Введите пароль слота #${i + 1}`, 'err'); cards[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); $('.pd-pass', cards[i]).focus(); return; }
+  }
+  const pwn = slots.map(s => s.pass.normalize('NFC'));
+  if (new Set(pwn).size !== pwn.length) { toast('Пароли слотов должны быть разными: иначе слоты пересекутся', 'err', 5000); return; }
+  const sizeWanted = parseInt($('#pdSize').value, 10) || PD_SIZES[1];
+  pdEncRunning = true; encBusy = true;
+  const btn = $('#btnEncrypt');
+  btn.disabled = true;
+  $('#pdResult').classList.remove('show', 'ok');
+  const prog = $('#pdProgress'); prog.textContent = '';
+  try {
+    const res = await pdEncrypt(slots, sizeWanted, (i, n, msg) => {
+      prog.textContent = msg || '';
+      btn.textContent = i >= 0 ? `⏳ Шифрую слот ${i + 1} из ${n}…` : '⏳ Шифрую контейнер…';
+      if (i < 0) return;
+    });
+    const block = wrapBlock(res.raw);
+    $('#pdOut').value = block;
+    const kb = res.size / 1024;
+    $('#pdOutStat').textContent = `Размер контейнера: ${kb} КБ (${res.size.toLocaleString('ru-RU')} Б) · слотов: ${res.slots} · PBKDF2-SHA512 ×${PD_KDF_ITER.toLocaleString('ru-RU')} · AES-256-GCM · остальное место — случайный шум${res.bumped ? ' · ⚠️ размер увеличен автоматически' : ''}`;
+    $('#pdSlotList').value = slots.map((s, i) => `Слот #${i + 1}\nПароль: ${s.pass}\nТекст: ${s.note}`).join('\n\n');
+    $('#pdKeycard').style.display = 'block';
+    $('#pdResult').style.display = '';
+    $('#pdResult').classList.add('show', 'ok');
+    prog.textContent = '';
+    if (res.bumped) toast(`Контейнер увеличен до ${kb} КБ: в меньшем размере слоты пересекались`, 'warn', 5500);
+    toast(`🎭 Контейнер готов: слотов ${res.slots}, ${kb} КБ`, 'ok');
+    setTimeout(() => $('#pdResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (e) {
+    console.error(e);
+    prog.textContent = '';
+    toast((e instanceof PDError ? '' : 'Ошибка шифрования: ') + (e.message || e), 'err', 7000);
+  } finally {
+    pdEncRunning = false; encBusy = false; btn.disabled = false;
+    refreshEncBtn();
+  }
+}
+
+$('#btnPdCopy').addEventListener('click', () => copyText($('#pdOut').value, 'Контейнер скопирован'));
+$('#btnPdDl').addEventListener('click', () => {
+  const v = $('#pdOut').value;
+  if (!v) return;
+  downloadBlob(new Blob([v + '\n'], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-pd-${stamp()}.txt`);
+  toast('💾 Контейнер сохранён', 'ok');
+});
+$('#btnPdSlotListCopy').addEventListener('click', () => copyText($('#pdSlotList').value, 'Список слотов и паролей скопирован'));
+$('#btnPdSlotListDl').addEventListener('click', () => {
+  const v = $('#pdSlotList').value;
+  if (!v) return;
+  downloadBlob(new Blob(['XCORTEX TriVault — слоты и пароли многослойного контейнера\n\n' + v + '\n'], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-pd-slots-${stamp()}.txt`);
+  toast('💾 Список сохранён — храните его отдельно от контейнера', 'ok', 4500);
+});
+
+/* Мастер-пакет XTV-BUNDLE v2 (.xtvkey): экспорт и импорт слотов */
+let pdbBusy = false, pdBundleStr = '';
+wireEye($('#pdBundlePassEye'), $('#pdBundlePass'));
+wireEye($('#pdDecEye'), $('#pdDecPass'));
+function pdBundlePassValue() {
+  const pass = $('#pdBundlePass').value;
+  if (!pass) { toast('Введите кодовую фразу пакета .xtvkey', 'err'); $('#pdBundlePass').focus(); return ''; }
+  return pass;
+}
+async function pdbBuildCurrent(copyOnly) {
+  if (pdbBusy) return;
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  const pass = pdBundlePassValue(); if (!pass) return;
+  const slots = pdList.values();
+  for (let i = 0; i < slots.length; i++) {
+    if (!slots[i].note.trim()) { toast(`Заполните текст слота #${i + 1} перед экспортом пакета`, 'err'); return; }
+    if (!slots[i].pass) { toast(`Заполните пароль слота #${i + 1} перед экспортом пакета`, 'err'); return; }
+  }
+  pdbBusy = true;
+  const st = $('#pdbStat');
+  try {
+    st.textContent = '⏳ Собираю XTV-BUNDLE…';
+    await sleep(20);
+    const r = await pdbBuild(slots, pass);
+    pdBundleStr = r.str;
+    $('#pdbOut').value = r.str;
+    st.textContent = `XTV-BUNDLE v2 · слотов: ${slots.length} · JSON ${fmtSize(r.jsonLen)} → ${r.flag ? 'gzip ' : ''}${fmtSize(r.bodyLen)} → ${fmtSize(r.str.length)} · PBKDF2-SHA512 ×${BUNDLE_ITER.toLocaleString('ru-RU')} + AES-256-GCM · контроль распаковки пройден ✅`;
+    if (copyOnly) await copyText(r.str, 'XTV-BUNDLE скопирован');
+    else {
+      downloadBlob(new Blob([r.str + '\n'], { type: 'text/plain;charset=utf-8' }), `xcortex-trivault-pd-${stamp()}.xtvkey`);
+      toast('💾 Мастер-пакет .xtvkey сохранён', 'ok');
+    }
+  } catch (e) {
+    console.error(e);
+    st.textContent = '';
+    toast((e instanceof BundleError ? '' : 'Ошибка: ') + pqErrMsg(e), 'err', 6500);
+  } finally { pdbBusy = false; }
+}
+$('#btnPdbDl').addEventListener('click', () => pdbBuildCurrent(false));
+$('#btnPdbCopy').addEventListener('click', () => pdbBuildCurrent(true));
+$('#btnPdKeyDl').addEventListener('click', () => pdbBuildCurrent(false));
+$('#btnPdKeyCopy').addEventListener('click', () => pdbBuildCurrent(true));
+async function pdbImportText(txt, srcName) {
+  if (pdbBusy) return;
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  const pass = pdBundlePassValue(); if (!pass) return;
+  const st = $('#pdbStat');
+  const t = (txt || '').trim();
+  if (!/^XTV-BUNDLE:/.test(t)) { toast('Вставьте строку XTV-BUNDLE или загрузите файл .xtvkey', 'err'); return; }
+  pdbBusy = true;
+  try {
+    st.textContent = '⏳ Распаковываю пакет…';
+    await sleep(20);
+    const obj = await pdbOpen(t, pass);
+    pdList.setSlots(obj.slots.map(s => ({ note: s.t, pass: s.p })));
+    $('#pdBundlePass').value = '';
+    $('#pdbIn').value = '';
+    $('#pdResult').classList.remove('show', 'ok');
+    st.textContent = `✅ Импортировано слотов: ${obj.slots.length}${srcName ? ' · файл: ' + srcName : ''} — пароли подставлены в слоты, кодовая фраза пакета очищена.`;
+    toast(`📥 Импортировано слотов: ${obj.slots.length}`, 'ok');
+  } catch (e) {
+    console.error(e);
+    st.textContent = '';
+    if (e instanceof BundleAuthError) toast('❌ Неверная кодовая фраза пакета или файл повреждён', 'err', 5500);
+    else if (e instanceof BundleError) toast('⚠️ ' + e.message, 'err', 6000);
+    else toast('Ошибка: ' + pqErrMsg(e), 'err', 5500);
+  } finally { pdbBusy = false; }
+}
+$('#btnPdbImport').addEventListener('click', () => pdbImportText($('#pdbIn').value, ''));
+$('#btnPdbLoad').addEventListener('click', () => $('#pdbFile').click());
+$('#pdbFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (f.size > 6 * 1024 * 1024) { toast('Файл слишком большой для XTV-BUNDLE', 'err'); return; }
+  const t = await f.text();
+  await pdbImportText(t, f.name);
+});
+
+/* Расшифровка одного слота многослойного контейнера */
+let pdDecBusy = false;
+function clearPdDecResult() {
+  const r = $('#pdDecResult');
+  if (!r) return;
+  r.className = 'result';
+  r.innerHTML = '';
+}
+$('#btnPdDecrypt').addEventListener('click', async () => {
+  if (pdDecBusy) return;
+  try { ensureCrypto(); } catch (e) { toast(e.message, 'err', 5000); return; }
+  const text = $('#decIn').value.trim();
+  if (!text) { toast('Вставьте крипто-блок многослойного контейнера', 'err'); return; }
+  const pass = $('#pdDecPass').value;
+  if (!pass) { toast('Введите пароль слота', 'err'); $('#pdDecPass').focus(); return; }
+  const btn = $('#btnPdDecrypt');
+  const r = $('#pdDecResult');
+  pdDecBusy = true;
+  btn.disabled = true;
+  btn.textContent = '⏳ Проверяю слот…';
+  clearPdDecResult();
+  try {
+    let raw;
+    try { raw = extractRaw(text); }
+    catch (e) { throw new FormatError(e.message || 'Не удалось прочитать блок.'); }
+    if (raw[3] !== 0x35) throw new FormatError('Это не контейнер XTV5.');
+    const res = await pdDecryptRaw(raw, pass);
+    r.className = 'result show ok';
+    r.innerHTML = `<h3>✅ Слот открыт — текст восстановлен</h3>
+      <textarea id="pdDecOutText" readonly spellcheck="false" style="min-height:160px"></textarea>
+      <div class="acts"><button class="btn primary" id="btnPdCopyText" type="button">📋 Скопировать текст</button></div>`;
+    $('#pdDecOutText').value = res.text;
+    $('#btnPdCopyText').addEventListener('click', () => copyText(res.text, 'Текст слота скопирован'));
+    toast('🔓 Слот расшифрован', 'ok');
+    setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  } catch (e) {
+    if (e instanceof PDAuthError) {
+      showDecError(r, '❌ Ошибка проверки подлинности', 'Неверный пароль, либо слот отсутствует, либо контейнер повреждён.', 'GCM Authentication Failed: неверный пароль');
+      toast('Неверный пароль или слот отсутствует', 'err', 5000);
+    } else if (e instanceof FormatError) {
+      showDecError(r, '⚠️ Неверный формат блока', e.message);
+      toast(e.message, 'err', 5000);
+    } else {
+      console.error(e);
+      showDecError(r, '⚠️ Ошибка', e.message || String(e));
+      toast('Ошибка: ' + (e.message || e), 'err', 5000);
+    }
+  } finally {
+    pdDecBusy = false; btn.disabled = false;
+    btn.textContent = '🔓 Открыть слот';
+  }
+});
+$('#pdDecPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#btnPdDecrypt').click(); }
+});
+
+function resetPdUI() {
+  pdbBusy = false; pdBundleStr = ''; pdDecBusy = false; pdEncRunning = false;
+  ['#pdOut', '#pdSlotList', '#pdBundlePass', '#pdbIn', '#pdbOut', '#pdDecPass'].forEach(s => { $(s).value = ''; });
+  ['#pdProgress', '#pdbStat', '#pdOutStat'].forEach(s => { $(s).textContent = ''; });
+  $('#pdKeycard').style.display = 'block';
+  $('#pdResult').classList.remove('show', 'ok');
+  $('#pdResult').style.display = '';
+  $('#pdToggle').checked = false;
+  pdList.reset(PD_MIN_SLOTS);
+  $('#pdDecBox').classList.remove('show');
+  $('#decKeysBlock').style.display = '';
+  $('#btnDecrypt').style.display = '';
+  $('#bundleBox').style.display = '';
+  clearPdDecResult();
+  $('#btnPdDecrypt').disabled = false;
+  $('#btnPdDecrypt').textContent = '🔓 Открыть слот';
+  applyPdMode(false);
 }
 
 /* =====================  ГФШ (UI)  ===================== */
@@ -3294,6 +3926,7 @@ $('#btnWipe').addEventListener('click', async () => {
   resetStego();
   resetZkpUI();
   resetBundleUI();
+  resetPdUI();
   resetHoloUI();
   try { await navigator.clipboard.writeText(''); } catch (e) { /* ignore */ }
   toast('🧹 Все поля и буфер очищены', 'ok');
