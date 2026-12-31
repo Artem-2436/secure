@@ -374,6 +374,25 @@ footer b{color:#8fe9c4}
       </label>
     </div>
 
+    <div class="block" id="encOptBlock">
+      <h2 class="sec">Сжатие и кодировка вывода</h2>
+      <label class="switch" for="chkDeflate">
+        <input type="checkbox" id="chkDeflate" checked>
+        <span class="track"></span>
+        <span class="swtxt">🗜️ Сжимать текст перед шифрованием (Deflate)
+          <small>Текст слота или заметки сжимается (deflate-raw) до шифрования, если он длинный и сжатие реально уменьшает размер. Короткие фразы в 1–2 слова не сжимаются. Флаг сжатия сохраняется в блоке — при расшифровке текст разжимается автоматически</small></span>
+      </label>
+      <div class="key" style="margin-top:14px">
+        <label for="outEnc">📦 Кодировка вывода (BaseXX)</label>
+        <select id="outEnc">
+          <option value="base64" selected>Base64 (Стандарт) · +33% к объёму</option>
+          <option value="base85">Base85 (Компактный ASCII) · +25%, короче Base64</option>
+          <option value="base32768">Base32768 (Ультра-компактный Unicode) · в ~2.5 раза короче Base64</option>
+        </select>
+        <div class="hint" style="margin-top:8px">Кодировка применяется к телу крипто-блока между BEGIN/END и к контейнеру XTV5. При расшифровке кодировка (Base64 / Base85 / Base32768) определяется автоматически по содержимому блока.</div>
+      </div>
+    </div>
+
     <div class="block" id="encTypeBlock">
       <h2 class="sec">Тип данных</h2>
       <div class="seg" id="typeSeg">
@@ -535,15 +554,16 @@ footer b{color:#8fe9c4}
 
       <h2 class="sec" style="margin:22px 0 10px">Размер контейнера</h2>
       <div class="key">
-        <label for="pdSize">Фиксированный размер (кратно 4 КБ)</label>
+        <label for="pdSize">Фиксированный размер (2–1024 КБ, кратно 2 КБ)</label>
         <select id="pdSize">
+          <option value="2048" selected>2 КБ</option>
           <option value="4096">4 КБ</option>
-          <option value="16384" selected>16 КБ</option>
+          <option value="16384">16 КБ</option>
           <option value="65536">64 КБ</option>
           <option value="262144">256 КБ</option>
           <option value="1048576">1024 КБ (1 МБ)</option>
         </select>
-        <div class="hint" style="margin-top:8px">Если слоты не помещаются без пересечений, размер автоматически увеличится до следующего подходящего (до 1024 КБ). Незанятое место заполняется случайным шумом, неотличимым от шифротекста.</div>
+        <div class="hint" style="margin-top:8px">По умолчанию 2 КБ (слоты с сжатым текстом помещаются в компактный блок; при необходимости размер сам вырастет до 4 КБ и больше). Если слоты не помещаются без пересечений, размер автоматически увеличится до следующего подходящего (до 1024 КБ). Незанятое место заполняется случайным шумом, неотличимым от шифротекста.</div>
       </div>
 
       <h2 class="sec" style="margin:22px 0 10px">🧳 Мастер-пакет XTV-BUNDLE (.xtvkey)</h2>
@@ -773,7 +793,7 @@ footer b{color:#8fe9c4}
   </section>
 
   <footer>
-    <b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</b> · Vinget · PBKDF2-SHA512 ×150 000 · AES-256-GCM ×(1–8 слоёв) · 🎭 XTV5 (2–100 слотов, правдоподобное отрицание) · ML-KEM-768 (опц.)<br>
+    <b>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 TriVault</b> · Vinget · PBKDF2-SHA512 ×150 000 · AES-256-GCM ×(1–8 слоёв) · 🎭 XTV5 (2–100 слотов, правдоподобное отрицание) · 🗜️ Deflate · 📦 Base64 / Base85 / Base32768 · ML-KEM-768 (опц.)<br>
     Все операции выполняются локально в вашем браузере. Данные никуда не отправляются.
   </footer>
 </div>
@@ -1025,6 +1045,193 @@ function wrapLines(s, n = 76) {
   for (let i = 0; i < s.length; i += n) out.push(s.slice(i, i + n));
   return out.join('\n');
 }
+
+/* =====================  КОДИРОВКИ ВЫВОДА (Base64 / Base85 / Base32768)  =====================
+   Тело крипто-блока между BEGIN/END (и контейнер XTV5 в #pdOut) можно кодировать тремя способами:
+   Base64    — классический алфавит A–Z a–z 0–9 + / с выравниванием «=».
+   Base85    — Z85-алфавит (ZeroMQ RFC 32) из 85 печатных ASCII-символов без пробелов, кавычек
+               и обратного слэша; каждые 4 байта → 5 символов. Неполный последний блок дополняется
+               нулями, число дописанных байт (1–3) отмечается в конце символами «~».
+   Base32768 — 15 бит на символ, официальный алфавит qntm/base32768 (MIT): только видимые
+               Unicode-символы без управляющих, пробельных и невидимых; последний неполный блок
+               кодируется 7-битным символом из второго репертуара. Строка в ~2.5 раза короче Base64.
+   При расшифровке кодировка определяется автоматически по содержимому тела блока.
+   Сжатие текста (🗜️ Deflate, deflate-raw): в зашифрованном JSON-пакете слота/блока ставится
+   флаг z = 1, а сжатый текст лежит в поле d как Base64(deflate-raw(UTF-8)). Старые блоки без z
+   содержат текст в полях text (обычный блок) или t (слот XTV5) и расшифровываются как раньше. */
+const OUT_ENC_LABEL = { base64: 'Base64', base85: 'Base85', base32768: 'Base32768' };
+const TEXT_COMPRESS_MIN = 64;                 // не сжимать короткие фразы (1–2 слова)
+
+/* --- Base85 (Z85) --- */
+const Z85_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
+const Z85_MAP = (() => { const m = Object.create(null); for (let i = 0; i < Z85_ALPHABET.length; i++) m[Z85_ALPHABET[i]] = i; return m; })();
+function bytesToZ85(bytes) {
+  let out = '';
+  const encBlock = v => {
+    const c = new Array(5);
+    for (let j = 4; j >= 0; j--) { c[j] = Z85_ALPHABET[v % 85]; v = Math.floor(v / 85); }
+    return c.join('');
+  };
+  const full = bytes.length - (bytes.length % 4);
+  for (let i = 0; i < full; i += 4) {
+    out += encBlock(((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0);
+  }
+  if (full < bytes.length) {
+    const pad = 4 - (bytes.length - full);
+    const b = new Uint8Array(4);
+    b.set(bytes.subarray(full));
+    out += encBlock(((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0) + '~'.repeat(pad);
+  }
+  return out;
+}
+function z85ToBytes(str) {
+  let s = str, pad = 0;
+  while (pad < 3 && s.endsWith('~')) { s = s.slice(0, -1); pad++; }
+  if (!s || s.length % 5 !== 0) throw new FormatError('Не удалось декодировать тело блока Base85.');
+  const out = new Uint8Array((s.length / 5) * 4);
+  let o = 0;
+  for (let i = 0; i < s.length; i += 5) {
+    let v = 0;
+    for (let j = 0; j < 5; j++) {
+      const d = Z85_MAP[s[i + j]];
+      if (d === undefined) throw new FormatError('Не удалось декодировать тело блока Base85: недопустимый символ.');
+      v = v * 85 + d;
+    }
+    if (v > 0xFFFFFFFF) throw new FormatError('Не удалось декодировать тело блока Base85.');
+    out[o++] = (v >>> 24) & 255; out[o++] = (v >>> 16) & 255; out[o++] = (v >>> 8) & 255; out[o++] = v & 255;
+  }
+  return out.subarray(0, out.length - pad);
+}
+
+/* --- Base32768 (алфавит qntm/base32768, MIT) --- */
+const B32768_BLOCK = 32;
+const B32768_REPERTOIRES = [ 'ҠԀڀڠݠހ߀ကႠᄀᄠᅀᆀᇠሀሠበዠጠᎠᏀᐠᑀᑠᒀᒠᓀᓠᔀᔠᕀᕠᖀᖠᗀᗠᘀᘠᙀᚠᛀកᠠᡀᣀᦀ᧠ᨠᯀᰀᴀ⇠⋀⍀⍠⎀⎠⏀␀─┠╀╠▀■◀◠☀☠♀♠⚀⚠⛀⛠✀✠❀➀➠⠀⠠⡀⡠⢀⢠⣀⣠⤀⤠⥀⥠⦠⨠⩀⪀⪠⫠⬀⬠⭀ⰀⲀⲠⳀⴀⵀ⺠⻀㇀㐀㐠㑀㑠㒀㒠㓀㓠㔀㔠㕀㕠㖀㖠㗀㗠㘀㘠㙀㙠㚀㚠㛀㛠㜀㜠㝀㝠㞀㞠㟀㟠㠀㠠㡀㡠㢀㢠㣀㣠㤀㤠㥀㥠㦀㦠㧀㧠㨀㨠㩀㩠㪀㪠㫀㫠㬀㬠㭀㭠㮀㮠㯀㯠㰀㰠㱀㱠㲀㲠㳀㳠㴀㴠㵀㵠㶀㶠㷀㷠㸀㸠㹀㹠㺀㺠㻀㻠㼀㼠㽀㽠㾀㾠㿀㿠䀀䀠䁀䁠䂀䂠䃀䃠䄀䄠䅀䅠䆀䆠䇀䇠䈀䈠䉀䉠䊀䊠䋀䋠䌀䌠䍀䍠䎀䎠䏀䏠䐀䐠䑀䑠䒀䒠䓀䓠䔀䔠䕀䕠䖀䖠䗀䗠䘀䘠䙀䙠䚀䚠䛀䛠䜀䜠䝀䝠䞀䞠䟀䟠䠀䠠䡀䡠䢀䢠䣀䣠䤀䤠䥀䥠䦀䦠䧀䧠䨀䨠䩀䩠䪀䪠䫀䫠䬀䬠䭀䭠䮀䮠䯀䯠䰀䰠䱀䱠䲀䲠䳀䳠䴀䴠䵀䵠䶀䷀䷠一丠乀习亀亠什仠伀传佀你侀侠俀俠倀倠偀偠傀傠僀僠儀儠兀兠冀冠净几刀删剀剠劀加勀勠匀匠區占厀厠叀叠吀吠呀呠咀咠哀哠唀唠啀啠喀喠嗀嗠嘀嘠噀噠嚀嚠囀因圀圠址坠垀垠埀埠堀堠塀塠墀墠壀壠夀夠奀奠妀妠姀姠娀娠婀婠媀媠嫀嫠嬀嬠孀孠宀宠寀寠尀尠局屠岀岠峀峠崀崠嵀嵠嶀嶠巀巠帀帠幀幠庀庠廀廠开张彀彠往徠忀忠怀怠恀恠悀悠惀惠愀愠慀慠憀憠懀懠戀戠所扠技抠拀拠挀挠捀捠掀掠揀揠搀搠摀摠撀撠擀擠攀攠敀敠斀斠旀无昀映晀晠暀暠曀曠最朠杀杠枀枠柀柠栀栠桀桠梀梠检棠椀椠楀楠榀榠槀槠樀樠橀橠檀檠櫀櫠欀欠歀歠殀殠毀毠氀氠汀池沀沠泀泠洀洠浀浠涀涠淀淠渀渠湀湠満溠滀滠漀漠潀潠澀澠激濠瀀瀠灀灠炀炠烀烠焀焠煀煠熀熠燀燠爀爠牀牠犀犠狀狠猀猠獀獠玀玠珀珠琀琠瑀瑠璀璠瓀瓠甀甠畀畠疀疠痀痠瘀瘠癀癠皀皠盀盠眀眠着睠瞀瞠矀矠砀砠础硠碀碠磀磠礀礠祀祠禀禠秀秠稀稠穀穠窀窠竀章笀笠筀筠简箠節篠簀簠籀籠粀粠糀糠紀素絀絠綀綠緀締縀縠繀繠纀纠绀绠缀缠罀罠羀羠翀翠耀耠聀聠肀肠胀胠脀脠腀腠膀膠臀臠舀舠艀艠芀芠苀苠茀茠荀荠莀莠菀菠萀萠葀葠蒀蒠蓀蓠蔀蔠蕀蕠薀薠藀藠蘀蘠虀虠蚀蚠蛀蛠蜀蜠蝀蝠螀螠蟀蟠蠀蠠血衠袀袠裀裠褀褠襀襠覀覠觀觠言訠詀詠誀誠諀諠謀謠譀譠讀讠诀诠谀谠豀豠貀負賀賠贀贠赀赠趀趠跀跠踀踠蹀蹠躀躠軀軠輀輠轀轠辀辠迀迠退造遀遠邀邠郀郠鄀鄠酀酠醀醠釀釠鈀鈠鉀鉠銀銠鋀鋠錀錠鍀鍠鎀鎠鏀鏠鐀鐠鑀鑠钀钠铀铠销锠镀镠門閠闀闠阀阠陀陠隀隠雀雠需霠靀靠鞀鞠韀韠頀頠顀顠颀颠飀飠餀餠饀饠馀馠駀駠騀騠驀驠骀骠髀髠鬀鬠魀魠鮀鮠鯀鯠鰀鰠鱀鱠鲀鲠鳀鳠鴀鴠鵀鵠鶀鶠鷀鷠鸀鸠鹀鹠麀麠黀黠鼀鼠齀齠龀龠ꀀꀠꁀꁠꂀꂠꃀꃠꄀꄠꅀꅠꆀꆠꇀꇠꈀꈠꉀꉠꊀꊠꋀꋠꌀꌠꍀꍠꎀꎠꏀꏠꐀꐠꑀꑠ꒠ꔀꔠꕀꕠꖀꖠꗀꗠꙀꚠꛀ꜀꜠ꝀꞀꡀ',
+  'ƀɀɠʀ' ];
+let b32768Enc = null, b32768Dec = null;
+function b32768Init() {
+  if (b32768Enc) return;
+  b32768Enc = {}; b32768Dec = Object.create(null);
+  B32768_REPERTOIRES.forEach((rep, r) => {
+    const bits = 15 - 8 * r;                   // 15 бит (основной алфавит) или 7 бит (последний символ)
+    const arr = [];
+    for (let i = 0; i < rep.length; i++) {
+      const cc = rep.charCodeAt(i);
+      for (let o = 0; o < B32768_BLOCK; o++) arr.push(String.fromCharCode(cc + o));
+    }
+    b32768Enc[bits] = arr;
+    arr.forEach((ch, z) => { b32768Dec[ch] = [bits, z]; });
+  });
+}
+function bytesToB32768(bytes) {
+  b32768Init();
+  let str = '', z = 0, n = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    for (let j = 7; j >= 0; j--) {
+      z = (z << 1) + ((bytes[i] >> j) & 1); n++;
+      if (n === 15) { str += b32768Enc[15][z]; z = 0; n = 0; }
+    }
+  }
+  if (n !== 0) {
+    while (!(n in b32768Enc)) { z = (z << 1) + 1; n++; }
+    str += b32768Enc[n][z];
+  }
+  return str;
+}
+function b32768ToBytes(str) {
+  b32768Init();
+  const out = new Uint8Array(Math.floor(str.length * 15 / 8));
+  let o = 0, cur = 0, nb = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ent = b32768Dec[str.charAt(i)];
+    if (!ent) throw new FormatError('Не удалось декодировать тело блока Base32768: недопустимый символ.');
+    const bits = ent[0], z = ent[1];
+    if (bits !== 15 && i !== str.length - 1) throw new FormatError('Не удалось декодировать тело блока Base32768.');
+    for (let j = bits - 1; j >= 0; j--) {
+      cur = (cur << 1) + ((z >> j) & 1); nb++;
+      if (nb === 8) { out[o++] = cur; cur = 0; nb = 0; }
+    }
+  }
+  if (cur !== ((1 << nb) - 1)) throw new FormatError('Не удалось декодировать тело блока Base32768: неверное выравнивание.');
+  return out.subarray(0, o);
+}
+
+function looksLikeXtv(b) { return !!b && b.length >= 4 && b[0] === 0x58 && b[1] === 0x54 && b[2] === 0x56; }
+function encodeBody(raw, encName) {
+  if (encName === 'base85') return bytesToZ85(raw);
+  if (encName === 'base32768') return bytesToB32768(raw);
+  return bytesToB64(raw);
+}
+/* Автоопределение кодировки тела блока по содержимому: Base32768 (не-ASCII), Base64 или Base85 */
+function decodeBodyAuto(body) {
+  const s = String(body || '').replace(/\s+/g, '');
+  if (!s) throw new FormatError('Тело крипто-блока пусто — блок скопирован не полностью.');
+  if (/[^\x00-\x7F]/.test(s)) {
+    const b = b32768ToBytes(s);
+    if (looksLikeXtv(b)) return b;
+    throw new FormatError('Неверная сигнатура: это не блок TriVault.');
+  }
+  let sigSeen = false;
+  if (/^[A-Za-z0-9+/]+={0,2}$/.test(s)) {
+    try {
+      const b = b64ToBytes(s);
+      if (looksLikeXtv(b)) return b;
+      if (b.length >= 8) sigSeen = true;
+    } catch (e) { /* не Base64 — пробуем Base85 */ }
+  }
+  if (/^[0-9A-Za-z.\-:+=^!\/?&<>()\[\]{}@%$#*]+~{0,3}$/.test(s)) {
+    try {
+      const b = z85ToBytes(s);
+      if (looksLikeXtv(b)) return b;
+      if (b.length >= 8) sigSeen = true;
+    } catch (e) { /* не Base85 */ }
+  }
+  throw new FormatError(sigSeen ? 'Неверная сигнатура: это не блок TriVault.'
+    : 'Не удалось распознать кодировку блока (Base64 / Base85 / Base32768) — возможно, блок скопирован не полностью.');
+}
+
+/* --- Сжатие текста (deflate-raw) --- */
+async function deflateRawBytes(bytes) {
+  if (typeof CompressionStream === 'undefined') throw new FormatError('Браузер не поддерживает CompressionStream (deflate-raw).');
+  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function inflateRawBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw new FormatError('Браузер не поддерживает DecompressionStream (deflate-raw). Обновите браузер.');
+  try {
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const chunks = []; let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > 64 * 1024 * 1024) { try { reader.cancel(); } catch (_) {} throw new FormatError('Сжатый текст слишком велик после распаковки.'); }
+      chunks.push(value);
+    }
+    return concatBytes(...chunks);
+  } catch (e) {
+    if (e instanceof FormatError) throw e;
+    throw new FormatError('Не удалось распаковать сжатый текст (deflate-raw).');
+  }
+}
+/* Сжать текст, только если он длинный (≥ 64 Б) и Base64-обёртка deflate-raw реально короче исходных UTF-8 байт */
+async function compressTextIfWorth(text, enabled) {
+  if (!enabled) return null;
+  const raw = enc.encode(text);
+  if (raw.length < TEXT_COMPRESS_MIN || typeof CompressionStream === 'undefined') return null;
+  try {
+    const def = await deflateRawBytes(raw);
+    const d = bytesToB64(def);
+    if (d.length + 16 >= raw.length) return null;
+    return { z: 1, d, origBytes: raw.length, defBytes: def.length };
+  } catch (e) { return null; }
+}
+async function unpackCompressedNode(node) {
+  if (!node || typeof node.d !== 'string') throw new FormatError('В блоке стоит флаг сжатия, но сжатые данные отсутствуют.');
+  let bytes;
+  try { bytes = b64ToBytes(node.d); } catch (e) { throw new FormatError('Сжатые данные блока повреждены.'); }
+  const raw = await inflateRawBytes(bytes);
+  return dec.decode(raw);
+}
 function fmtSize(n) {
   if (n < 1024) return n + ' Б';
   if (n < 1048576) return (n / 1024).toFixed(1) + ' КБ';
@@ -1061,23 +1268,21 @@ async function aesDecrypt(key, iv, data) {
 function peekBlock(text) {
   const m = text.match(/-----BEGIN XCORTEX TRIVAULT v1-----([\s\S]*?)(?:-----END XCORTEX TRIVAULT-----|$)/);
   if (!m) return null;
-  const b = m[1].replace(/\s+/g, '');
-  if (b.length < 8 || !/^[A-Za-z0-9+/]{8}/.test(b)) return null;
-  let r;
-  try { r = b64ToBytes(b.slice(0, 8)); } catch (e) { return null; }
-  if (r[0] !== 0x58 || r[1] !== 0x54 || r[2] !== 0x56) return null;
-  if (r[3] === 0x35) return { pd: true, n: 0, pq: false, zkp: false };
-  if (r[3] === 0x31) return { n: 3, pq: false, zkp: false };
-  if ((r[3] === 0x32 || r[3] === 0x36) && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: false, zkp: false };
-  if (r[3] === 0x33 && r[4] >= MIN_KEYS && r[4] <= MAX_KEYS) return { n: r[4], pq: true, zkp: false };
-  if (r[3] === 0x34) {
-    if (b.length < 192 || !/^[A-Za-z0-9+/]{192}/.test(b)) return null;
-    let q;
-    try { q = b64ToBytes(b.slice(0, 192)); } catch (e) { return null; }
+  let raw;
+  try { raw = decodeBodyAuto(m[1]); } catch (e) { return null; }
+  if (raw.length < 8) return null;
+  if (raw[0] !== 0x58 || raw[1] !== 0x54 || raw[2] !== 0x56) return null;
+  const v = raw[3];
+  if (v === 0x35) return { pd: true, n: 0, pq: false, zkp: false };
+  if (v === 0x31) return { n: 3, pq: false, zkp: false };
+  if ((v === 0x32 || v === 0x36) && raw[4] >= MIN_KEYS && raw[4] <= MAX_KEYS) return { n: raw[4], pq: false, zkp: false };
+  if (v === 0x33 && raw[4] >= MIN_KEYS && raw[4] <= MAX_KEYS) return { n: raw[4], pq: true, zkp: false };
+  if (v === 0x34) {
     const t = ZKP_HDR;
-    if (q[t] !== 0x58 || q[t + 1] !== 0x54 || q[t + 2] !== 0x56) return null;
-    if ((q[t + 3] === 0x32 || q[t + 3] === 0x36) && q[t + 4] >= MIN_KEYS && q[t + 4] <= MAX_KEYS) return { n: q[t + 4], pq: false, zkp: true };
-    if (q[t + 3] === 0x33 && q[t + 4] >= MIN_KEYS && q[t + 4] <= MAX_KEYS) return { n: q[t + 4], pq: true, zkp: true };
+    if (raw.length < t + 8) return null;
+    if (raw[t] !== 0x58 || raw[t + 1] !== 0x54 || raw[t + 2] !== 0x56) return null;
+    if ((raw[t + 3] === 0x32 || raw[t + 3] === 0x36) && raw[t + 4] >= MIN_KEYS && raw[t + 4] <= MAX_KEYS) return { n: raw[t + 4], pq: false, zkp: true };
+    if (raw[t + 3] === 0x33 && raw[t + 4] >= MIN_KEYS && raw[t + 4] <= MAX_KEYS) return { n: raw[t + 4], pq: true, zkp: true };
   }
   return null;
 }
@@ -1085,15 +1290,16 @@ function peekBlock(text) {
 function extractRaw(text) {
   const m = text.match(/-----BEGIN XCORTEX TRIVAULT v1-----([\s\S]*?)-----END XCORTEX TRIVAULT-----/);
   if (!m) throw new FormatError('Не найдена обёртка «-----BEGIN XCORTEX TRIVAULT v1-----» … «-----END XCORTEX TRIVAULT-----».');
-  const b64 = m[1].replace(/\s+/g, '');
-  if (!b64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw new FormatError('Блок содержит недопустимые символы — возможно, он был скопирован не полностью.');
-  let raw;
-  try { raw = b64ToBytes(b64); } catch (e) { throw new FormatError('Не удалось декодировать Base64.'); }
+  const raw = decodeBodyAuto(m[1]);
   if (raw.length < 8) throw new FormatError('Крипто-блок слишком короткий или повреждён.');
   if (raw[0] !== 0x58 || raw[1] !== 0x54 || raw[2] !== 0x56) throw new FormatError('Неверная сигнатура: это не блок TriVault.');
   return raw;
 }
-function wrapBlock(raw) { return HEADER + '\n' + wrapLines(bytesToB64(raw)) + '\n' + FOOTER; }
+function wrapBlock(raw, encName = 'base64') {
+  if (!OUT_ENC_LABEL[encName]) encName = 'base64';
+  const body = encodeBody(raw, encName);
+  return HEADER + '\n' + wrapLines(body, encName === 'base32768' ? 60 : 76) + '\n' + FOOTER;
+}
 
 /* Каскад из n паролей → бинарный пакет XTV2 */
 async function cascadeEncryptRaw(payloadBytes, keys, onStage, iter = PBKDF2_ITER) {
@@ -1736,7 +1942,7 @@ async function bundleBuild(obj, pass) {
 
 /* =====================  МНОГОСЛОЙНЫЙ КОНТЕЙНЕР / PLAUSIBLE DENIABILITY (XTV5)  ===================== */
 /*
-  Контейнер фиксированного размера S (кратно 4096 байт: 4 / 16 / 64 / 256 / 1024 КБ).
+  Контейнер фиксированного размера S (2 / 4 / 16 / 64 / 256 / 1024 КБ; кратно 2 КБ).
   Весь объём заполнен случайным шумом (crypto.getRandomValues); слоты вписаны в него
   по детерминированным смещениям. Число слотов нигде не хранится.
 
@@ -1746,13 +1952,14 @@ async function bundleBuild(obj, pass) {
     5       KDF = 1 (PBKDF2-SHA512 ×150 000 → AES-256-GCM)
     6..7    резерв (0)
     8..11   полный размер контейнера S (uint32 big-endian)
-    12..15  резерв (0)
+    12..15  число итераций PBKDF2 (0 = 150 000; турбо-режим = 15 000)
     16..31  соль блока (16 случайных байт; перегенерируется при пересечении слотов)
 
   Запись слота (расположена по смещению off, off ∈ [32, S − 16)):
     off+0..3    L = длина шифротекста с тегом GCM (uint32 big-endian)
     off+4..15   IV (12 байт)
-    off+16..    AES-256-GCM( JSON { v: 1, t: "<текст слота>" } ), тег 16 байт в конце
+    off+16..    AES-256-GCM( JSON { v: 1, t: "<текст слота>" } или { v: 1, z: 1, d: "<base64>" } при сжатии ), тег 16 байт в конце
+    z = 1 — флаг сжатия (isCompressed): d = Base64( deflate-raw( UTF-8(текст) ) )
     AAD = заголовок (32 Б) || off (uint32 BE) || L (uint32 BE)
 
   Смещение off детерминированно вычисляется из пароля и соли блока:
@@ -1773,7 +1980,7 @@ async function bundleBuild(obj, pass) {
 const PD_MAGIC = [0x58, 0x54, 0x56, 0x35]; // «XTV5»
 const PD_MIN_SLOTS = 2, PD_MAX_SLOTS = 100;
 const PD_HDR = 32, PD_SALT_LEN = 16, PD_IV_LEN = 12, PD_TAG_LEN = 16, PD_REC_HDR = 4 + PD_IV_LEN;
-const PD_SIZES = [4096, 16384, 65536, 262144, 1048576];
+const PD_SIZES = [2048, 4096, 16384, 65536, 262144, 1048576];
 const PD_OFF_DOMAIN = enc.encode('XTV5-PD-OFF-v1');
 const PD_SALT_TRIES = 2500;          // попыток перегенерации соли блока
 const PD_MAX_LAMBDA = 6.2;           // порог плотности для случайного размещения
@@ -1805,7 +2012,7 @@ function pdParseHeader(raw) {
   if (raw[4] !== 1 || raw[5] !== 1) throw new FormatError('Неизвестная версия или KDF контейнера.');
   const size = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(8, false);
   if (size !== raw.length) throw new FormatError('Размер контейнера в заголовке не совпадает с длиной блока — блок повреждён.');
-  if (size % 4096 !== 0) throw new FormatError('Размер контейнера не кратен 4 КБ — блок повреждён.');
+  if (size % 2048 !== 0) throw new FormatError('Размер контейнера не кратен 2 КБ — блок повреждён.');
   const iter = new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(12, false) || PBKDF2_ITER;
   if (!okIter(iter)) throw new FormatError('Повреждён заголовок: неверное число итераций.');
   return { size, iter, salt: raw.slice(16, 32), header: raw.slice(0, PD_HDR) };
@@ -1841,14 +2048,20 @@ async function pdFindLayout(passList, plainLens, size) {
   return { ok: false };
 }
 
-async function pdEncrypt(slots, sizeWanted, onStage, iter = PBKDF2_ITER) {
+async function pdEncrypt(slots, sizeWanted, onStage, iter = PBKDF2_ITER, opts = {}) {
   ensureCrypto();
   const n = slots.length;
   if (n < PD_MIN_SLOTS || n > PD_MAX_SLOTS) throw new PDError(`Количество слотов: от ${PD_MIN_SLOTS} до ${PD_MAX_SLOTS}.`);
   const passList = slots.map(s => s.pass);
   if (passList.some(p => !p)) throw new PDError('Заполните пароли всех слотов.');
   if (new Set(passList.map(p => p.normalize('NFC'))).size !== n) throw new PDError('Пароли слотов должны различаться — иначе слоты получат одинаковое смещение.');
-  const plains = slots.map(s => enc.encode(JSON.stringify({ v: 1, t: s.note })));
+  const plains = [];
+  let compressedCount = 0;
+  for (const s of slots) {
+    const cz = opts.compress ? await compressTextIfWorth(s.note, true) : null;
+    if (cz) compressedCount++;
+    plains.push(enc.encode(JSON.stringify(cz ? { v: 1, z: 1, d: cz.d } : { v: 1, t: s.note })));
+  }
   if (plains.some(p => p.length > PD_MAX_SLOT)) throw new PDError('Текст слота слишком длинный (максимум 32 КБ на слот).');
   const plainLens = plains.map(p => p.length);
   let chosen = null;
@@ -1882,7 +2095,7 @@ async function pdEncrypt(slots, sizeWanted, onStage, iter = PBKDF2_ITER) {
   // Контроль: первый слот читается обратно своим паролем и даёт исходный текст
   const chk = await pdDecryptRaw(raw, slots[0].pass);
   if (chk.text !== slots[0].note) throw new PDError('Контроль целостности контейнера не пройден.');
-  return { raw, size, iter, salt, offsets, slots: n, attempts: chosen.attempts, bumped: size > sizeWanted };
+  return { raw, size, iter, salt, offsets, slots: n, attempts: chosen.attempts, bumped: size > sizeWanted, compressed: compressedCount };
 }
 
 async function pdDecryptRaw(raw, password) {
@@ -1902,8 +2115,15 @@ async function pdDecryptRaw(raw, password) {
   } catch (e) { throw new PDAuthError(); }
   let obj;
   try { obj = JSON.parse(dec.decode(pt)); } catch (e) { throw new PDAuthError(); }
-  if (!obj || obj.v !== 1 || typeof obj.t !== 'string') throw new PDAuthError();
-  return { text: obj.t, size };
+  if (!obj || obj.v !== 1) throw new PDAuthError();
+  if (obj.z === 1) {
+    if (typeof obj.d !== 'string') throw new PDAuthError();
+    let tb;
+    try { tb = await inflateRawBytes(b64ToBytes(obj.d)); } catch (e) { throw new PDAuthError(); }
+    return { text: dec.decode(tb), size, compressed: true };
+  }
+  if (typeof obj.t !== 'string') throw new PDAuthError();
+  return { text: obj.t, size, compressed: false };
 }
 
 /* XTV-BUNDLE v2 для слотов: { v: 2, kind: "pd", slots: [ { t: текст, p: пароль }, … ] } */
@@ -2646,7 +2866,13 @@ $('#btnEncrypt').addEventListener('click', async () => {
   if (dataType === 'text') {
     const t = $('#encText').value;
     if (!t.trim()) { toast('Введите текст для шифрования', 'err'); return; }
-    payload = { v: 1, type: 'text', name: 'note.txt', mime: 'text/plain', text: t };
+    const cz = await compressTextIfWorth(t, $('#chkDeflate').checked);
+    if (cz) {
+      payload = { v: 1, type: 'text', name: 'note.txt', mime: 'text/plain', z: 1, d: cz.d };
+      info = ` · 🗜️ текст сжат (Deflate): ${fmtSize(cz.origBytes)} → ${fmtSize(cz.defBytes)}`;
+    } else {
+      payload = { v: 1, type: 'text', name: 'note.txt', mime: 'text/plain', text: t };
+    }
   } else {
     if (!selectedFile) { toast('Выберите изображение или файл', 'err'); return; }
   }
@@ -2709,10 +2935,11 @@ $('#btnEncrypt').addEventListener('click', async () => {
       if (iter === PBKDF2_ITER) await sleep(250);
       setStages('#encStages', zi, 'done');
     }
-    const block = wrapBlock(raw);
+    const outEnc = $('#outEnc').value;
+    const block = wrapBlock(raw, outEnc);
     $('#encOut').value = block;
     $('#encOutStat').textContent = `Размер блока: ${fmtSize(block.length)} · слоёв AES-256-GCM: ${keys.length}` +
-      (usePQ ? ' · ⚛️ ML-KEM-768 (XTV3)' : (iter === PBKDF2_ITER ? ' (XTV2)' : ' · ⚡ XTV6')) + (useZKP ? ' · 🕵️ ZKP-подпись (XTV4)' : '') + ` · PBKDF2-SHA512 ×${iter.toLocaleString('ru-RU')}${info}`;
+      (usePQ ? ' · ⚛️ ML-KEM-768 (XTV3)' : (iter === PBKDF2_ITER ? ' (XTV2)' : ' · ⚡ XTV6')) + (useZKP ? ' · 🕵️ ZKP-подпись (XTV4)' : '') + ` · 📦 ${OUT_ENC_LABEL[outEnc] || 'Base64'} · PBKDF2-SHA512 ×${iter.toLocaleString('ru-RU')}${info}`;
     const resEl = $('#encResult');
     $('#encResultTitle').textContent = useHolo ? '✅ Голограмма ГФШ готова' : '✅ Крипто-блок готов';
     resEl.classList.toggle('holo', useHolo);
@@ -2895,11 +3122,13 @@ $('#btnDecrypt').addEventListener('click', async () => {
 
     r.className = 'result show ok';
     if (payload.type === 'text') {
+      const decText = payload.z === 1 ? await unpackCompressedNode(payload) : payload.text;
       r.innerHTML = `<h3>✅ Все слои сняты — текст восстановлен</h3>
         <textarea id="decOutText" readonly spellcheck="false" style="min-height:160px"></textarea>
-        <div class="acts"><button class="btn primary" id="btnCopyText" type="button">📋 Скопировать текст</button></div>`;
-      $('#decOutText').value = payload.text;
-      $('#btnCopyText').addEventListener('click', () => copyText(payload.text, 'Текст скопирован'));
+        <div class="acts"><button class="btn primary" id="btnCopyText" type="button">📋 Скопировать текст</button></div>` +
+        (payload.z === 1 ? '<div class="stat">🗜️ Текст был сжат (Deflate) и разжат автоматически</div>' : '');
+      $('#decOutText').value = decText;
+      $('#btnCopyText').addEventListener('click', () => copyText(decText, 'Текст скопирован'));
     } else {
       const fileBytes = b64ToBytes(payload.data);
       const blob = new Blob([fileBytes], { type: payload.mime || 'application/octet-stream' });
@@ -3710,7 +3939,7 @@ function updatePdSizeHint() {
   const n = pdList.count;
   const noteBytes = pdList.values().reduce((s, v) => s + enc.encode(v.note).length, 0);
   const need = PD_HDR + n * (PD_REC_HDR + PD_TAG_LEN + 40) + noteBytes;
-  const rec = n > 40 ? '1024 КБ' : (n > 12 ? '256 КБ' : (n > 4 ? '64 КБ' : '16 КБ'));
+  const rec = need > 600000 ? '1024 КБ' : need > 160000 ? '256 КБ' : need > 40000 ? '64 КБ' : need > 10000 ? '16 КБ' : need > 3500 ? '4 КБ' : '2 КБ';
   el.textContent = `Слотов: ${n}. Тексты занимают ~${fmtSize(noteBytes)}, с запасом нужно ~${fmtSize(need)}. Рекомендуемый размер контейнера: ${rec}.`;
 }
 
@@ -3746,7 +3975,7 @@ async function runPdEncrypt() {
   }
   const pwn = slots.map(s => s.pass.normalize('NFC'));
   if (new Set(pwn).size !== pwn.length) { toast('Пароли слотов должны быть разными: иначе слоты пересекутся', 'err', 5000); return; }
-  const sizeWanted = parseInt($('#pdSize').value, 10) || PD_SIZES[1];
+  const sizeWanted = parseInt($('#pdSize').value, 10) || PD_SIZES[0];
   pdEncRunning = true; encBusy = true;
   const btn = $('#btnEncrypt');
   btn.disabled = true;
@@ -3757,11 +3986,12 @@ async function runPdEncrypt() {
       prog.textContent = msg || '';
       btn.textContent = i >= 0 ? `⏳ Шифрую слот ${i + 1} из ${n}…` : '⏳ Шифрую контейнер…';
       if (i < 0) return;
-    }, turboOn() ? TURBO_ITER : PBKDF2_ITER);
-    const block = wrapBlock(res.raw);
+    }, turboOn() ? TURBO_ITER : PBKDF2_ITER, { compress: $('#chkDeflate').checked });
+    const outEnc = $('#outEnc').value;
+    const block = wrapBlock(res.raw, outEnc);
     $('#pdOut').value = block;
     const kb = res.size / 1024;
-    $('#pdOutStat').textContent = `Размер контейнера: ${kb} КБ (${res.size.toLocaleString('ru-RU')} Б) · слотов: ${res.slots} · PBKDF2-SHA512 ×${res.iter.toLocaleString('ru-RU')} · AES-256-GCM · остальное место — случайный шум${res.bumped ? ' · ⚠️ размер увеличен автоматически' : ''}`;
+    $('#pdOutStat').textContent = `Размер контейнера: ${kb} КБ (${res.size.toLocaleString('ru-RU')} Б) · слотов: ${res.slots}` + (res.compressed ? ` · 🗜️ сжато слотов: ${res.compressed}` : '') + ` · 📦 ${OUT_ENC_LABEL[outEnc] || 'Base64'} · PBKDF2-SHA512 ×${res.iter.toLocaleString('ru-RU')} · AES-256-GCM · остальное место — случайный шум${res.bumped ? ' · ⚠️ размер увеличен автоматически' : ''}`;
     $('#pdSlotList').value = slots.map((s, i) => `Слот #${i + 1}\nПароль: ${s.pass}\nТекст: ${s.note}`).join('\n\n');
     $('#pdKeycard').style.display = 'block';
     $('#pdResult').style.display = '';
@@ -3904,7 +4134,8 @@ $('#btnPdDecrypt').addEventListener('click', async () => {
     r.className = 'result show ok';
     r.innerHTML = `<h3>✅ Слот открыт — текст восстановлен</h3>
       <textarea id="pdDecOutText" readonly spellcheck="false" style="min-height:160px"></textarea>
-      <div class="acts"><button class="btn primary" id="btnPdCopyText" type="button">📋 Скопировать текст</button></div>`;
+      <div class="acts"><button class="btn primary" id="btnPdCopyText" type="button">📋 Скопировать текст</button></div>` +
+      (res.compressed ? '<div class="stat">🗜️ Текст слота был сжат (Deflate) и разжат автоматически</div>' : '');
     $('#pdDecOutText').value = res.text;
     $('#btnPdCopyText').addEventListener('click', () => copyText(res.text, 'Текст слота скопирован'));
     toast('🔓 Слот расшифрован', 'ok');
@@ -4685,6 +4916,8 @@ $('#btnWipe').addEventListener('click', async () => {
   $('#pqToggle').checked = false;
   $('#pqCollapse').classList.remove('open');
   $('#pqTestCard').style.display = 'none';
+  $('#chkDeflate').checked = true;
+  $('#outEnc').value = 'base64';
   $('#pqDecBox').classList.remove('show');
   refreshEncBtn();
   $('#keycardRows').innerHTML = '';
